@@ -97,7 +97,7 @@ auth.token=your-upload-token
 git push -u origin main
 ```
 
-1. Open **Actions → Build** and select the push. The workflow uses Ubuntu 24.04, Temurin 25, SDK/build tools 37, NDK 27.3.13750724 and CMake 3.22.1. Native compilation is resource-intensive, particularly on a cold runner.
+1. Open **Actions → Build** and select the push. The workflow uses Ubuntu 24.04, Temurin 25, SDK and build tools 37 (plus 36 for Media3), NDK 27.3.13750724 and CMake 3.22.1. Native compilation is resource-intensive, particularly on a cold runner.
 2. Confirm the unit tests, `assembleRelease`, `bundlePlay` and APK verification steps succeed.
 3. Under **Artifacts**, download `Nebulagram-…-arm64-v8a.apk` for most modern phones or the `universal.apk` if unsure. Extract any artifact ZIP before installing. The AAB is for distribution through Play.
 4. The build runs on every branch push. Version tags matching `v*` use **Release**, which calls **Build** and publishes a GitHub release. Only push those tags when you intend to publish. Telegram posting requires both optional release secrets. Regular pushes upload Actions artifacts only. The app's download link points to your repository's Releases page on CI builds.
