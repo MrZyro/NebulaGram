@@ -180,3 +180,34 @@ jobs:
         with:
           path: TMessagesProj_App/build/outputs/bundle/play/*-play.aab
           archive: false
+
+  startup:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: outputs
+      - name: Launch the signed APK on Android 15
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "emulator" "platform-tools" "$image"
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          echo no | avdmanager create avd --name startup --package "$image"
+          emulator -avd startup -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'tail -30 "$RUNNER_TEMP/emulator.log"; adb logcat -b crash -d -t 100' ERR
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb install apk/release/*-x86_64.apk
+          app=in.aoinetwork.nebulagram
+          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app"
+          sleep 15
+          adb shell pidof "$app"
+          adb shell dumpsys activity activities | grep -E "(topResumedActivity|mResumedActivity).*in[.]aoinetwork[.]nebulagram/"

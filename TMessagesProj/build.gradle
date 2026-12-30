@@ -1,6 +1,8 @@
 import org.gradle.internal.os.OperatingSystem
 
 import java.nio.file.Paths
+import java.security.KeyStore
+import java.security.MessageDigest
 
 plugins {
     id 'com.android.library'
@@ -182,6 +184,23 @@ android {
         localProperties.load(project.rootProject.file('local.properties').newDataInputStream())
     }
 
+    // Pin the same public certificate that TMessagesProj_App uses to sign its APKs.
+    def debugKey = signingConfigs.getByName("debug")
+    def configuredStore = localProperties.getProperty("storeFile")
+    def store = configuredStore ? new File(rootDir, "TMessagesProj_App").toPath().resolve(configuredStore).toFile() : debugKey.storeFile
+    def password = configuredStore ? localProperties.getProperty("storePassword") : debugKey.storePassword
+    def alias = configuredStore ? localProperties.getProperty("keyAlias") : debugKey.keyAlias
+    if (!configuredStore && !store.exists()) {
+        store.parentFile.mkdirs()
+        com.android.ide.common.signing.KeystoreHelper.createDebugStore(
+                debugKey.storeType, store, password, debugKey.keyPassword, alias,
+                com.android.utils.NullLogger.getLogger())
+    }
+    def certificate = KeyStore.getInstance(store, password.toCharArray()).getCertificate(alias)
+    if (certificate == null) throw new GradleException("Signing certificate missing for configured key alias")
+    def signer = MessageDigest.getInstance("SHA-256").digest(certificate.encoded).encodeHex().toString()
+    defaultConfig.externalNativeBuild.cmake.arguments "-DNEBULA_SIGNER=${signer}"
+
     def repository = System.getenv("GITHUB_REPOSITORY")
     def sourceUrl = localProperties.getProperty("sourceUrl") ?: (repository
             ? "https://github.com/" + repository : "https://github.com/search?q=Nebulagram&type=repositories")
@@ -196,6 +215,7 @@ android {
 
     buildTypes {
         debug {
+            externalNativeBuild.cmake.arguments "-DNEBULA_PACKAGE=${APP_PACKAGE}.beta"
             buildConfigField("long", "VERSION_CODE", "${APP_VERSION_CODE}")
             buildConfigField("String","VERSION_NAME","\"${APP_VERSION_NAME}\"")
             buildConfigField("long", "BUILD_VERSION", "${TG_APP_VERSION_CODE}")
@@ -205,6 +225,7 @@ android {
         }
 
         release {
+            externalNativeBuild.cmake.arguments "-DNEBULA_PACKAGE=${APP_PACKAGE}"
             buildConfigField("long", "VERSION_CODE", "${APP_VERSION_CODE}")
             buildConfigField("String","VERSION_NAME","\"${APP_VERSION_NAME}\"")
             buildConfigField("long", "BUILD_VERSION", "${TG_APP_VERSION_CODE}")
