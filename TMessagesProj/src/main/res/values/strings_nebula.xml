@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="NebulaButton">Nebula button</string>
+    <string name="NebulaButtonInfo">Show Search Nebula on photos. Tapping sends a small copy to api.aoinetwork.in for character recognition. Results stay on this device.</string>
+    <string name="NebulaSearch">Search Nebula</string>
+    <string name="NebulaSearching">Searching…</string>
+    <string name="NebulaNotSure">No sure match</string>
+    <string name="NebulaNoMatch">No match found</string>
+    <string name="NebulaPossible">Possible</string>
+    <string name="NebulaUnknown">Unknown</string>
+    <string name="NebulaTryAgain">Try again</string>
+    <string name="NebulaPhoto">Nebula · Photo %1$d</string>
+    <string name="NebulagramCredits">Based on Nekogram and Telegram for Android · GNU GPLv2</string>
+    <string name="NebulagramUpstream">Nekogram project</string>
+</resources>
