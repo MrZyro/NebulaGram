@@ -123,6 +123,7 @@ public abstract class BaseRemoteHelper {
     public void load(Delegate delegate) {
         var botInfo = Extra.getHelperBot();
         if (botInfo == null) {
+            if (delegate != null) delegate.onTLResponse(null, null);
             return;
         }
         if (!UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated()) {

@@ -53,6 +53,7 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
     private final int reducedColorsRow = rowId++;
 
     private final int ignoreBlockedRow = rowId++;
+    private final int nebulaButtonRow = rowId++;
     private final int quickForwardRow = rowId++;
     private final int hideKeyboardOnChatScrollRow = rowId++;
     private final int tryToOpenAllLinksInIVRow = rowId++;
@@ -110,6 +111,8 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.Chat)));
         items.add(UItem.asCheck(ignoreBlockedRow, LocaleController.getString(R.string.IgnoreBlocked), LocaleController.getString(R.string.IgnoreBlockedAbout)).slug("ignoreBlocked").setChecked(NekoConfig.ignoreBlocked));
+        items.add(UItem.asCheck(nebulaButtonRow, LocaleController.getString(R.string.NebulaButton),
+                LocaleController.getString(R.string.NebulaButtonInfo)).slug("nebulaButton").setChecked(NekoConfig.nebulaButton));
         items.add(UItem.asCheck(quickForwardRow, LocaleController.getString(R.string.QuickForward)).slug("quickForward").setChecked(NekoConfig.quickForward));
         items.add(UItem.asCheck(hideKeyboardOnChatScrollRow, LocaleController.getString(R.string.HideKeyboardOnChatScroll)).slug("hideKeyboardOnChatScroll").setChecked(NekoConfig.hideKeyboardOnChatScroll));
         items.add(UItem.asCheck(tryToOpenAllLinksInIVRow, LocaleController.getString(R.string.OpenAllLinksInInstantView)).slug("tryToOpenAllLinksInIV").setChecked(NekoConfig.tryToOpenAllLinksInIV));
@@ -135,7 +138,7 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.Markdown)));
         items.add(UItem.asCheck(markdownEnableRow, LocaleController.getString(R.string.MarkdownEnableByDefault)).slug("markdownEnable").setChecked(!NekoConfig.disableMarkdownByDefault));
-        items.add(TextSettingsCellFactory.of(markdownParserRow, LocaleController.getString(R.string.MarkdownParser), NekoConfig.newMarkdownParser ? "Nekogram" : "Telegram").slug("markdownParser"));
+        items.add(TextSettingsCellFactory.of(markdownParserRow, LocaleController.getString(R.string.MarkdownParser), NekoConfig.newMarkdownParser ? LocaleController.getString(R.string.Nekogram) : "Telegram").slug("markdownParser"));
         if (NekoConfig.newMarkdownParser) {
             items.add(UItem.asCheck(markdownParseLinksRow, LocaleController.getString(R.string.MarkdownParseLinks)).slug("markdownParseLinks").setChecked(NekoConfig.markdownParseLinks));
         }
@@ -387,7 +390,7 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
             updateStickerCell();
         } else if (id == markdownParserRow) {
             ArrayList<String> arrayList = new ArrayList<>();
-            arrayList.add("Nekogram");
+            arrayList.add(LocaleController.getString(R.string.Nekogram));
             arrayList.add("Telegram");
             boolean oldParser = NekoConfig.newMarkdownParser;
             showPopup(arrayList, NekoConfig.newMarkdownParser ? 0 : 1, item, view, i -> {
@@ -410,6 +413,9 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
                 ((TextCheckCell) view).setChecked(NekoConfig.markdownParseLinks);
             }
             notifyItemChanged(markdown2Row);
+        } else if (id == nebulaButtonRow) {
+            NekoConfig.toggleNebulaButton();
+            if (view instanceof TextCheckCell check) check.setChecked(NekoConfig.nebulaButton);
         } else if (id == quickForwardRow) {
             NekoConfig.toggleQuickForward();
             if (view instanceof TextCheckCell) {

@@ -10,6 +10,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     secrets: inherit
     permissions:
+      contents: read
       id-token: write
       attestations: write
       artifact-metadata: write
@@ -35,7 +36,16 @@ jobs:
             apk/**/*.apk
             bundle/**/*.aab
 
+      - name: Check optional Telegram publisher
+        id: telegram
+        env:
+          TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
+          CHANNEL: ${{ secrets.RELEASE_CHANNEL_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$CHANNEL" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Upload to Telegram
+        if: steps.telegram.outputs.enabled == 'true'
         uses: nekogram/upload-with-mtcute@96ee056904a52e61d73e87d8a82f800219c4fc2c
         with:
           api-id: ${{ secrets.API_ID }}

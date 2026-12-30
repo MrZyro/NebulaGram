@@ -1,0 +1,72 @@
+# Nebulagram changes
+
+Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
+
+## Nebula
+
+The new Java classes live in `TMessagesProj/src/main/java/tw/nekomimi/nekogram/nebula/`.
+
+| File | Reason |
+|---|---|
+| `NebulaClient.java` | Send one JPEG per search with bounded timeout, busy retry and readiness check. |
+| `NebulaResult.java` | Validate JSON, order faces, cap alternatives and keep HTML out of results. |
+| `NebulaImageHelper.java` | Downscale and re-encode image pixels on a worker. |
+| `NebulaCache.java` | Keep compact per-photo results in memory and private preferences. |
+| `NebulaController.java` | Check privacy, deduplicate uploads, update visible cells and expire notices. |
+| `NebulaOverlay.java` | Draw and hit-test the rounded search button and assemble album results. |
+| `NebulaResultLayout.java` | Measure and draw plain text in the chat bubble. |
+| `TMessagesProj/src/test/java/tw/nekomimi/nekogram/nebula/NebulaClientTest.java` | Mock requests, statuses, malformed data and retries. |
+
+## Android integration
+
+Java paths below start at `TMessagesProj/src/main/java/`. Prefix the Telegram rows with `org/telegram/` and the fork rows with `tw/nekomimi/nekogram/`.
+
+| Telegram file | Reason |
+|---|---|
+| `ui/Cells/ChatMessageCell.java` | Bind the overlay to real media coordinates and reserve space without editing a message. |
+| `ui/Cells/ChatMessageAccessibilityNodeProvider.java` | Announce the result and expose the search action to TalkBack. |
+| `ui/ChatActivity.java` | Allow the feature in eligible chat views only. |
+| `messenger/UserConfig.java` | Clear recognition data on logout. |
+| `messenger/LocaleController.java` | Keep the packaged app name across language changes. |
+| `messenger/AndroidUtilities.java`, `messenger/ImageLoader.java`, `messenger/MediaController.java` | Rename visible media folders. |
+| `messenger/ContactsController.java`, `ui/LaunchActivity.java` | Use the installed package for accounts and contact links, and update invite links. |
+| `messenger/BuildVars.java` | Point shared downloads at the fork's releases. |
+| `ui/Cells/SessionCell.java`, `ui/SessionBottomSheet.java`, `ui/SessionsActivity.java` | Show the new local session name while recognizing original Nekogram sessions. |
+
+| Fork file | Reason |
+|---|---|
+| `NekoConfig.java`, `settings/NekoChatSettingsActivity.java` | Persist the default-on toggle and describe the upload in Chat settings. |
+| `settings/NekoSettingsActivity.java` | Show fork source, license and upstream project credits. |
+| `Extra.java`, `helpers/remote/BaseRemoteHelper.java`, `helpers/CloudStorageHelper.java` | Disable unconfigured helper bots and finish callbacks without hanging. |
+| `helpers/AnalyticsHelper.java` | Skip Sentry setup when no DSN is supplied. |
+
+## Android resources
+
+Paths start at `TMessagesProj/src/`.
+
+| File or group | Reason |
+|---|---|
+| `main/AndroidManifest.xml` | Scope contact intent filters to the application ID. |
+| `main/res/xml/` and `debug/res/xml/`, each containing `auth.xml`, `auth_menu.xml`, `contacts.xml` and `sync_contacts.xml` | Keep the authenticator, account settings target, contact MIME types and sync adapter separate in both variants. |
+| `main/res/values/ids.xml` | Reserve the accessibility action ID. |
+| `main/res/values/strings_nebula.xml` | Add Nebula controls, messages and credits. |
+| `main/res/values/strings.xml` | Change app labels and remove a stray backslash rejected by the Android resource compiler. |
+| `main/res/values/strings_neko.xml` | Rebrand app, settings and version strings. Preserve original project links and credit. |
+
+Localized files use `main/res/values-<qualifier>/`. Each qualifier below identifies one changed file.
+
+- `strings.xml` — Change the Android application labels. Qualifiers include `ar`, `de`, `es`, `it`, `ko`, `nl`, `pt-rBR`, `ru`, `uk`.
+- `strings_neko.xml` — Update app and settings names in bundled translations. Qualifiers include `ar`, `az`, `b+zh+Dg`, `be`, `bn`, `ca`, `cs`, `da`, `de`, `el`, `eo`, `es`, `fa`, `fi`, `fr`, `he`, `hi`, `hu`, `id`, `it`, `ja`, `kk`, `ko`, `ky`, `lv`, `nl`, `no`, `pl`, `pt-rBR`, `pt`, `ro`, `ru`, `si`, `sr`, `sv`, `th`, `tr`, `uk`, `uz`, `vi`, `zh-rCN`, `zh-rTW`.
+
+## Build and documentation
+
+| File | Reason |
+|---|---|
+| `gradle.properties`, `settings.gradle` | Change the application ID and project name. |
+| `build-logic/convention/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt` | Rename APK artifacts while retaining ABI suffixes. |
+| `TMessagesProj/build.gradle` | Generate shared credential fields, a source URL and safe defaults for optional services. |
+| `TMessagesProj_App/build.gradle` | Make Sentry uploads and Maps credentials optional. |
+| `.github/workflows/build.yml` | Build pushes on hosted Ubuntu, validate secrets and verify signed APKs. |
+| `.github/workflows/release.yml` | Grant checkout read access and gate Telegram publishing on its credentials. |
+| `.gitignore` | Exclude common private signing files. |
+| `README.md`, `BUILDING.md`, `CHANGES.md` | Document usage, privacy, credits, keys, build steps, tests and changes. |

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="NekoSettings">Neko Parametrləri</string>
+    <string name="NekoSettings">Nebulagram Parametrləri</string>
     <string name="PreferIPv6">IPv6 vasitəsilə qoşulmağı üstün tutun</string>
     <string name="MessageMenu">Mesajlar Menyusu</string>
     <string name="HidePhone">Mənim nömrəmi gizlət</string>
@@ -22,7 +22,7 @@
     <string name="AddToSavedMessages">Mesajı yadda saxla</string>
     <string name="CreateMention">Başlıq yarat</string>
     <string name="Prpr">Bununla belə</string>
-    <string name="NekogramRunning">Nekogram işləyir</string>
+    <string name="NekogramRunning">Nebulagram işləyir</string>
     <string name="EventType">Yan çubuğu ikona dəsti</string>
     <string name="DependsOnDate">Tarixdən asılı</string>
     <string name="Christmas">Milad</string>

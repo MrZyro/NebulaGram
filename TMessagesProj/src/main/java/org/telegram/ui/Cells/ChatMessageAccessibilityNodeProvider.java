@@ -388,6 +388,7 @@ class ChatMessageAccessibilityNodeProvider extends AccessibilityNodeProvider {
             }
             if (cell.delegate != null) {
                 cell.delegate.onInitializeAccessibilityNodeInfo(cell, info);
+                cell.describeNebula(info);
             }
             int icon = cell.getIconForCurrentState();
             CharSequence actionLabel = null;

@@ -50,6 +50,7 @@ public class CloudStorageHelper extends AccountInstance {
     private void invokeWebViewCustomMethod(String method, String data, boolean searchUser, @NonNull BiConsumer<String, String> callback) {
         var botInfo = Extra.getHelperBot();
         if (botInfo == null) {
+            callback.accept(null, "HELPER_BOT_NOT_CONFIGURED");
             return;
         }
         var user = getMessagesController().getUser(botInfo.getId());

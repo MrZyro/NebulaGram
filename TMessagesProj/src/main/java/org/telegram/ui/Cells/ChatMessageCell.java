@@ -256,6 +256,8 @@ import org.telegram.ui.Stories.recorder.CaptionContainerView;
 import org.telegram.ui.Stories.recorder.DominantColors;
 
 import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.nebula.NebulaOverlay;
+import tw.nekomimi.nekogram.nebula.NebulaController;
 import tw.nekomimi.nekogram.accessibility.AccConfig;
 import tw.nekomimi.nekogram.helpers.MessageFilterHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
@@ -788,6 +790,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
         default boolean drawingVideoPlayerContainer() {
+            return false;
+        }
+
+        default boolean supportsNebula() {
             return false;
         }
 
@@ -1453,6 +1459,37 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private boolean lastInChatListToSet;
 
     public GroupMedia groupMedia;
+
+    private NebulaOverlay nebula;
+    private int nebulaHeight;
+    private boolean nebulaDirty;
+
+    private void refreshNebula() {
+        if (nebula == null || !attachedToWindow || currentMessageObject == null) return;
+        nebulaDirty = true;
+        setMessageObject(currentMessageObject, currentMessagesGroup, pinnedBottom, pinnedTop, firstInChat, lastInChatList);
+        requestLayout();
+        invalidate();
+    }
+
+    private int nebulaWidth(int photoWidth) {
+        if (isCompactLayout()) return getCompactContentWidth() - dp(12);
+        if (currentPosition == null) return photoWidth - dp(14);
+        // Use the same width on every bottom-row cell, including mixed video/photo albums.
+        int width = 0;
+        int parent = getGroupPhotosWidth();
+        for (MessageObject.GroupedMessagePosition pos : currentMessagesGroup.posArray) {
+            if (pos.minY != 0) break;
+            width += (int) Math.ceil((pos.pw + pos.leftSpanOffset) / 1000f * parent);
+        }
+        return Math.max(dp(40), width - dp(36 + (isSideMenuEnabled ? ChatActivity.SIDE_MENU_WIDTH : isChat && !currentMessageObject.isOutOwner() ? 48 : 0)));
+    }
+
+    private void drawNebulaResult(Canvas canvas, float alpha) {
+        if (nebulaHeight == 0 || nebula == null || delegate == null || !delegate.supportsNebula()) return;
+        int color = getThemedColor(currentMessageObject.isOutOwner() ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn);
+        nebula.drawResult(canvas, photoImage.getImageX() + dp(6), photoImage.getImageY2(), color, alpha);
+    }
 
     private AnimatorSet shakeAnimation;
 
@@ -4422,6 +4459,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         lastTouchY = getEventY(event);
         backgroundDrawable.setTouchCoords(getLeft() + lastTouchX, getTop() + lastTouchY);
 
+        if (nebula != null && delegate != null && delegate.supportsNebula()
+                && nebula.touch(event, lastTouchX, lastTouchY, photoImage, ViewConfiguration.get(getContext()).getScaledTouchSlop())) {
+            cancelCheckLongPress();
+            return true;
+        }
         boolean result = checkSpoilersMotionEvent(event, 0);
 
         if (!result) {
@@ -5850,6 +5892,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        if (nebula != null) {
+            nebula.detach();
+            nebulaDirty = true;
+        }
 
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
@@ -5998,6 +6044,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         for (PollButton btn : pollButtons) {
             btn.attach();
+        }
+        if (nebulaDirty && messageObjectToSet == null && currentMessageObject != null) {
+            setMessageContent(currentMessageObject, currentMessagesGroup, pinnedBottom, pinnedTop, firstInChat, lastInChatList);
         }
         if (messageObjectToSet != null) {
             messageObjectToSet.animateComments = false;
@@ -6287,7 +6336,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         mediaSpoilerRevealProgress = 0f;
         TLRPC.Message newReply = messageObject.hasValidReplyMessageObject() ? messageObject.replyMessageObject.messageOwner : null;
         boolean messageIdChanged = currentMessageObject == null || currentMessageObject.getId() != messageObject.getId();
-        boolean messageChanged = currentMessageObject != messageObject || messageObject.forceUpdate || (isRoundVideo && isPlayingRound != (MediaController.getInstance().isPlayingMessage(currentMessageObject) && delegate != null && !delegate.keyboardIsOpened()));
+        boolean messageChanged = nebulaDirty || currentMessageObject != messageObject || messageObject.forceUpdate || (isRoundVideo && isPlayingRound != (MediaController.getInstance().isPlayingMessage(currentMessageObject) && delegate != null && !delegate.keyboardIsOpened()));
         boolean dataChanged = currentMessageObject != null && currentMessageObject.getId() == messageObject.getId() && lastSendState == MessageObject.MESSAGE_SEND_STATE_EDITING && messageObject.isSent() ||
                 currentMessageObject == messageObject && (isUserDataChanged() || photoNotSet) ||
                 lastPostAuthor != messageObject.messageOwner.post_author ||
@@ -6427,6 +6476,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             } else {
                 drawPinnedTop = pinnedTop && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_TOP) != 0);
                 drawPinnedBottom = pinnedBottom && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_BOTTOM) != 0);
+            }
+
+            nebulaDirty = false;
+            nebulaHeight = 0;
+            if (delegate != null && delegate.supportsNebula() && (messageObject.type == MessageObject.TYPE_PHOTO
+                    || currentMessagesGroup != null && !currentMessagesGroup.isDocuments)) {
+                if (nebula == null) nebula = new NebulaOverlay(this::refreshNebula, this::invalidate);
+                nebula.bind(messageObject, currentMessagesGroup);
+            } else if (nebula != null) {
+                nebula.detach();
+                nebula = null;
             }
 
             boolean wasPlayingRound = isPlayingRound;
@@ -9287,7 +9347,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         }
                     }
 
-                    if (currentMessagesGroup == null && messageObject.caption != null && !captionAbove) {
+                    if (currentMessagesGroup == null && (messageObject.caption != null && !captionAbove || nebula != null && nebula.hasResult())) {
                         mediaBackground = false;
                     }
 
@@ -9863,6 +9923,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else if (drawNameLayout && (messageObject.getReplyMsgId() == 0 || isThreadChat && messageObject.getReplyTopMsgId() == 0 || isCompactLayout())) {
                     // compact mode puts the reply above the name, so the name always needs the gap to the media
                     namesOffset += dp(7);
+                }
+                if (nebula != null && nebula.hasResult() && (currentPosition == null
+                        || (currentPosition.flags & MessageObject.POSITION_FLAG_BOTTOM) != 0)) {
+                    nebulaHeight = nebula.measure(nebulaWidth(photoWidth));
+                    additionHeight += nebulaHeight;
+                    if (currentPosition == null && (captionLayout == null || captionAbove)
+                            && (reactionsLayoutInBubble.isEmpty || reactionsLayoutInBubble.isSmall)
+                            && !isCompactTimeInName() && !hasFactCheck()) additionHeight += dp(16);
                 }
                 totalHeight = photoHeight + dp(14) + namesOffset + additionHeight;
                 if (messageObject.isVoiceTranscriptionOpen()) {
@@ -13476,6 +13544,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (currentMessageObject.type == MessageObject.TYPE_GEO && !(MessageObject.getMedia(currentMessageObject.messageOwner) instanceof TLRPC.TL_messageMediaGeoLive) && location != null && location.currentMapProvider == 2 && photoImage.hasNotThumb()) {
             location.drawMapPin(canvas);
         }
+        if (nebula != null) {
+            nebula.drawButton(canvas, photoImage, !preview && !drawFromPinchToZoom && delegate != null
+                    && delegate.supportsNebula() && delegate.canPerformActions());
+            if (currentPosition == null) drawNebulaResult(canvas, 1f);
+        }
         transitionParams.recordDrawingState();
 
         checkStakedDice();
@@ -13540,6 +13613,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             @Override
             public void onAnimationEnd(Animator animation) {
                 currentMessageObject.isMediaSpoilersRevealed = true;
+                if (nebula != null) NebulaController.refreshVisiblePhotos();
                 invalidate();
             }
         });
@@ -14402,8 +14476,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 // compact captions start at the chat's 16dp edge; album cells start at their grid span
                 captionX = getCompactLeft() - getExtraTextX() - (isCompactAlbum() ? compactAlbumCellLeft : currentMessagesGroup != null && currentPosition != null ? getLeft() : 0);
             }
-            captionYBelow = y + h + dp(6);
-            captionY = y + AndroidUtilities.lerp(h + dp(6), (captionLayout == null ? 0 : -captionLayout.textHeight()) - dp(4), mediaAbove());
+            captionYBelow = y + h + dp(6) + nebulaHeight;
+            captionY = y + AndroidUtilities.lerp(h + dp(6) + nebulaHeight, (captionLayout == null ? 0 : -captionLayout.textHeight()) - dp(4), mediaAbove());
         } else if (hasOldCaptionPreview) {
             captionX = backgroundDrawableLeft + dp(currentMessageObject.isOutOwner() ? 11 : 17) + captionOffsetX;
             captionYBelow = totalHeight - captionHeight - dp(drawPinnedTop ? 9 : 10) - linkPreviewHeight - dp(17) - (drawCommentButton && drawSideButton != 3 ? getCommentButtonHeight() : 0);
@@ -21188,6 +21262,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public void drawReactionsLayout(Canvas canvas, float alpha, Integer only) {
+        // ChatActivity draws this pass once across the album, outside the individual tile clip.
+        if (currentPosition != null && only == null && (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) != 0) {
+            drawNebulaResult(canvas, alpha);
+        }
         if (isRoundVideo) {
             reactionsLayoutInBubble.drawServiceShaderBackground = 1f - getVideoTranscriptionProgress();
         }
@@ -23576,6 +23654,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (delegate != null && delegate.onAccessibilityAction(this, action, arguments)) {
             return false;
         }
+        if (action == R.id.acc_action_nebula && nebula != null && delegate != null && delegate.supportsNebula() && delegate.canPerformActions()) {
+            nebula.search(photoImage);
+            return true;
+        }
         if (action == AccessibilityNodeInfo.ACTION_CLICK) {
             int icon = getIconForCurrentState();
             if (icon != MediaActionDrawable.ICON_NONE && icon != MediaActionDrawable.ICON_FILE) {
@@ -23675,9 +23757,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return super.onHoverEvent(event);
     }
 
-    @Override
-    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
-        super.onInitializeAccessibilityNodeInfo(info);
+    void describeNebula(AccessibilityNodeInfo info) {
+        if (nebula != null && delegate != null && delegate.supportsNebula() && delegate.canPerformActions()) nebula.describe(info);
     }
 
     @Override

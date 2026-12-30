@@ -46,6 +46,7 @@ public class AnalyticsHelper {
         firebaseAnalytics = FirebaseAnalytics.getInstance(application);
         firebaseAnalytics.setAnalyticsCollectionEnabled(true);
         firebaseAnalytics.setUserId(userId);
+        if (Extra.SENTRY_DSN.isEmpty()) return;
         SentryAndroid.init(application, options -> {
             options.setDsn(Extra.SENTRY_DSN);
             options.setEnvironment(BuildConfig.BUILD_TYPE);

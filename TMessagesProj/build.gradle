@@ -182,6 +182,18 @@ android {
         localProperties.load(project.rootProject.file('local.properties').newDataInputStream())
     }
 
+    def repository = System.getenv("GITHUB_REPOSITORY")
+    def sourceUrl = localProperties.getProperty("sourceUrl") ?: (repository
+            ? "https://github.com/" + repository : "https://github.com/search?q=Nebulagram&type=repositories")
+    defaultConfig {
+        buildConfigField("String", "SOURCE_URL", groovy.json.JsonOutput.toJson(sourceUrl))
+        buildConfigField("int", "API_ID", (localProperties.getProperty("apiId") ?: "0").toInteger().toString())
+        buildConfigField("String", "API_HASH", groovy.json.JsonOutput.toJson(localProperties.getProperty("apiHash", "")))
+        buildConfigField("String", "SENTRY_DSN", groovy.json.JsonOutput.toJson(localProperties.getProperty("sentryDsn", "")))
+        buildConfigField("long", "HELPER_BOT_ID", (localProperties.getProperty("helperBotId") ?: "0").toLong().toString() + "L")
+        buildConfigField("String", "HELPER_BOT_USERNAME", groovy.json.JsonOutput.toJson(localProperties.getProperty("helperBotUsername", "")))
+    }
+
     buildTypes {
         debug {
             buildConfigField("long", "VERSION_CODE", "${APP_VERSION_CODE}")
@@ -190,12 +202,6 @@ android {
             buildConfigField("String","BUILD_VERSION_STRING","\"${TG_APP_VERSION_NAME}\"")
             buildConfigField("boolean", "DEBUG_VERSION", "false")
             buildConfigField("boolean", "DEBUG_PRIVATE_VERSION", "false")
-
-            buildConfigField("int","API_ID", "${localProperties.get("apiId", 0)}")
-            buildConfigField("String","API_HASH", "\"${localProperties.get("apiHash")}\"")
-            buildConfigField("String","SENTRY_DSN", "\"${localProperties.get("sentryDsn")}\"")
-            buildConfigField("long","HELPER_BOT_ID", "${localProperties.get("helperBotId", 0)}")
-            buildConfigField("String","HELPER_BOT_USERNAME", "\"${localProperties.get("helperBotUsername")}\"")
         }
 
         release {
@@ -205,12 +211,6 @@ android {
             buildConfigField("String","BUILD_VERSION_STRING","\"${TG_APP_VERSION_NAME}\"")
             buildConfigField("boolean", "DEBUG_VERSION", "false")
             buildConfigField("boolean", "DEBUG_PRIVATE_VERSION", "false")
-
-            buildConfigField("int","API_ID", "${localProperties.get("apiId", 0)}")
-            buildConfigField("String","API_HASH", "\"${localProperties.get("apiHash")}\"")
-            buildConfigField("String","SENTRY_DSN", "\"${localProperties.get("sentryDsn")}\"")
-            buildConfigField("long","HELPER_BOT_ID", "${localProperties.get("helperBotId", 0)}")
-            buildConfigField("String","HELPER_BOT_USERNAME", "\"${localProperties.get("helperBotUsername")}\"")
         }
     }
 

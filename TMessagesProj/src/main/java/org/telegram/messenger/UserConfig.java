@@ -472,6 +472,7 @@ public class UserConfig extends BaseController {
     }
 
     public void clearConfig() {
+        tw.nekomimi.nekogram.nebula.NebulaController.logout(currentAccount);
         getPreferences().edit().clear().apply();
 
         sharingMyLocationUntil = 0;

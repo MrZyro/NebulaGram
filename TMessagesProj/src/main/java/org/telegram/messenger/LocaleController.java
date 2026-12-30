@@ -4804,10 +4804,10 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
-        if (R.string.AppName == stringRes) {
-            return getStringV2("Nekogram", R.string.Nekogram, null);
-        } else if (R.string.AppNameBeta == stringRes) {
-            return getStringV2("NekogramBeta", R.string.NekogramBeta, null);
+        if (R.string.AppName == stringRes || R.string.Nekogram == stringRes) {
+            return ApplicationLoader.applicationContext.getString(R.string.Nekogram);
+        } else if (R.string.AppNameBeta == stringRes || R.string.NekogramBeta == stringRes) {
+            return ApplicationLoader.applicationContext.getString(R.string.NekogramBeta);
         }
         final Context context = ApplicationLoader.applicationContext;
         String value;

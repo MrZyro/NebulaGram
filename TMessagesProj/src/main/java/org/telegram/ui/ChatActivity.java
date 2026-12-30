@@ -43361,6 +43361,11 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public boolean supportsNebula() {
+            return !inPreviewMode && !isReport() && !isSecretChat() && !isPeerNoForwards();
+        }
+
+        @Override
         public boolean canPerformActions() {
             return actionBar != null && !actionBar.isActionModeShowed() && !isReport() && !inPreviewMode;
         }

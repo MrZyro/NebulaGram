@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="NekoSettings">Ajustes adicionales</string>
+    <string name="NekoSettings">Ajustes de Nebulagram</string>
     <string name="PreferIPv6">Preferir conectarse a través de IPv6</string>
     <string name="MessageMenu">Menú contextual</string>
     <string name="HidePhone">Ocultar mi número de teléfono</string>
@@ -22,7 +22,7 @@
     <string name="AddToSavedMessages">Guardar Mensaje</string>
     <string name="CreateMention">Crear mención</string>
     <string name="Prpr">Peropero</string>
-    <string name="NekogramRunning">Nekogram está en funcionamiento</string>
+    <string name="NekogramRunning">Nebulagram está en funcionamiento</string>
     <string name="EventType">Conjunto de iconos de la barra lateral</string>
     <string name="DependsOnDate">Depende de la fecha</string>
     <string name="Christmas">Navidad</string>
@@ -114,7 +114,7 @@
     <string name="RegistrationDateNewer">Más nuevo que %s</string>
     <string name="RegistrationDateOlder">Más viejo que %s</string>
     <string name="RegistrationDateApproximately">Aproximadamente %s</string>
-    <string name="UpdateNekogram">Actualizar Nekogram</string>
+    <string name="UpdateNekogram">Actualizar Nebulagram</string>
     <string name="TranslationTarget">Idioma de destino</string>
     <string name="TranslationTargetApp">Seguir app</string>
     <string name="Translator">Traductor</string>
@@ -140,9 +140,9 @@
     <string name="OfficialSite">Sitio oficial</string>
     <string name="MutualContact">Contacto mutuo</string>
     <string name="MutualContactDescription">Este contacto es un contacto mutuo.</string>
-    <string name="InviteTextNeko">Hola, estoy usando Nekogram para chatear. ¡Únete! Descárgala aquí: %1$s</string>
-    <string name="ShareNekogram">Compartir Nekogram...</string>
-    <string name="NekogramVersion">Nekogram %1$s\nBasado en Telegram %2$s\nDiseñado por %3$s</string>
+    <string name="InviteTextNeko">Hola, estoy usando Nebulagram para chatear. ¡Únete! Descárgala aquí: %1$s</string>
+    <string name="ShareNekogram">Compartir Nebulagram...</string>
+    <string name="NekogramVersion">Nebulagram %1$s\nBasado en Telegram %2$s\nDiseñado por %3$s</string>
     <string name="UpdateInstalling">Instalando actualización...</string>
     <string name="UpdateInstallingNotification">Se mostrará una notificación cuando se complete la actualización.</string>
     <string name="UpdateInstallingRelaunch">La aplicación se reiniciará cuando se complete la actualización.</string>
@@ -165,7 +165,7 @@
     <string name="SaveToDownloadCount_few">Guardando %1$d archivos en descargas</string>
     <string name="SaveToDownloadCount_many">Guardando %1$d archivos en descargas</string>
     <string name="SaveToDownloadCount_other">Guardando %1$d archivos en descargas</string>
-    <string name="AppLinkNotVerifiedMessage">Para Android 12 y posterior, tienes que añadir manualmente un enlace a los enlaces verificados para abrir los enlaces t.me en Nekogram.</string>
+    <string name="AppLinkNotVerifiedMessage">Para Android 12 y posterior, tienes que añadir manualmente un enlace a los enlaces verificados para abrir los enlaces t.me en Nebulagram.</string>
     <string name="AppLinkNotVerifiedTitle">Enlaces de app no verificados</string>
     <string name="AutoTranslate">Auto-traducir</string>
     <string name="AutoTranslateAbout">Traduce automáticamente los mensajes que están en otro idioma.</string>
@@ -183,14 +183,14 @@
     <string name="TabletMode">Modo tablet</string>
     <string name="TabletModeAuto">Auto</string>
     <string name="DeleteAllFromSelfDone">Todos tus mensajes han sido borrados</string>
-    <string name="UnknownNekoSettingsOption">No existe esa opción en los Ajustes de Neko.</string>
+    <string name="UnknownNekoSettingsOption">No existe esa opción en los Ajustes de Nebulagram.</string>
     <string name="ProviderYouDaoTranslate">Traductor YouDao</string>
     <string name="ProviderBaiduTranslate">Traductor Baidu</string>
     <string name="ProviderSogouTranslate">Traductor Sogou</string>
     <string name="Translated">traducido</string>
     <string name="PasscodeNeeded">Primero tienes que activar el código de bloqueo</string>
     <string name="PasscodeNeko">Código de acceso</string>
-    <string name="PasscodeShowInSettings">Mostrar en Ajustes Neko</string>
+    <string name="PasscodeShowInSettings">Mostrar en Ajustes Nebulagram</string>
     <string name="PasscodeShowInSettingsAbout">Después de ocultar, puede **SOLO** abrir esta página por enlace:</string>
     <string name="PasscodeSet">Establecer código</string>
     <string name="PasscodeEdit">Cambiar contraseña</string>
@@ -272,7 +272,7 @@
     <string name="NavigationAnimationBezier">Clásica</string>
     <string name="NavigationAnimationSpring">Natural</string>
     <string name="CloudConfig">Ajustes de la nube</string>
-    <string name="CloudConfigDesc">Guarda tus ajustes de Neko en la nube de Telegram.</string>
+    <string name="CloudConfigDesc">Guarda tus ajustes de Nebulagram en la nube de Telegram.</string>
     <string name="CloudConfigLastSyncDate">Última sincronización</string>
     <string name="CloudConfigCloudDate">Nube %1$s</string>
     <string name="CloudConfigSyncDateNever">nunca</string>
@@ -282,7 +282,7 @@
     <string name="CloudConfigRestoreShort">Restaurar</string>
     <string name="CloudConfigSyncing">Sincronizando...</string>
     <string name="CloudConfigAutoSync">Sincronización automática</string>
-    <string name="CloudConfigAutoSyncDesc">. Sincronizar después de modificar la configuración de Neko.</string>
+    <string name="CloudConfigAutoSyncDesc">. Sincronizar después de modificar la configuración de Nebulagram.</string>
     <string name="CloudConfigSyncFailed">Error al sincronizar los ajustes en la nube.</string>
     <string name="CloudConfigRestoreFailed">Error al restaurar los ajustes desde la nube.</string>
     <string name="ReducedColors">Reducir colores</string>
@@ -342,7 +342,7 @@
     <string name="PassQRNewPassword">Protege este código QR con una contraseña</string>
     <string name="ConfirmNewPassword">Confirmar contraseña</string>
     <string name="PassQRAbout">Guarda tu clave de acceso como un código QR cifrado. Puedes escanearlo para iniciar sesión en otro dispositivo.</string>
-    <string name="PassQREncryption">Escanea con Nekogram para iniciar sesión.</string>
+    <string name="PassQREncryption">Escanea con Nebulagram para iniciar sesión.</string>
     <string name="InvalidPassQr">QR de clave de acceso no válido</string>
     <!-- Accessibility -->
     <string name="AccessibilitySettings">Ajustes de accesibilidad</string>
