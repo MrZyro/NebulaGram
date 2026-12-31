@@ -1,6 +1,6 @@
 # Build Nebulagram on GitHub
 
-The existing **Build** workflow creates signed release APKs and a Play bundle on pushes. Set up the seven required repository secrets before pushing. Never send a signing key, token or password in a chat or commit one to the repository.
+The existing **Build** workflow creates two signed APKs on pushes, one for ARM64 phones and one universal APK. Set up the seven required repository secrets before pushing. Never send a signing key, token or password in a chat or commit one to the repository.
 
 ## 1. Prepare the repository
 
@@ -98,9 +98,11 @@ git push -u origin main
 ```
 
 1. Open **Actions → Build** and select the push. The workflow uses Ubuntu 24.04, Temurin 25, SDK and build tools 37 (plus 36 for Media3), NDK 27.3.13750724 and CMake 3.22.1. Native compilation is resource-intensive, particularly on a cold runner.
-2. Confirm the unit tests, `assembleRelease`, `bundlePlay` and APK verification steps succeed.
-3. Under **Artifacts**, download `Nebulagram-…-arm64-v8a.apk` for most modern phones or the `universal.apk` if unsure. Extract any artifact ZIP before installing. The AAB is for distribution through Play.
+2. Confirm the unit tests, `:TMessagesProj_App:assembleRelease` and APK verification steps succeed. The Android 15 startup test installs the signed universal APK.
+3. Under **Artifacts**, download `Nebulagram-…-arm64-v8a.apk` for most modern phones or `Nebulagram-…-universal.apk` if unsure. Both files install directly.
 4. The build runs on every branch push. Version tags matching `v*` use **Release**, which calls **Build** and publishes a GitHub release. Only push those tags when you intend to publish. Telegram posting requires both optional release secrets. Regular pushes upload Actions artifacts only. The app's download link points to your repository's Releases page on CI builds.
+
+The universal APK contains arm64-v8a, armeabi-v7a, x86 and x86_64 libraries. The first build compiles all four. Later builds reuse the compiled release libraries when the native source tree (including submodule pins), Gradle build inputs for JNI, release package and signing certificate match. Check **Restore matching release libraries** in the build log. To force a fresh native build, delete the matching `native-release-` cache under **Actions → Caches** before rerunning.
 
 ## Troubleshooting and local builds
 

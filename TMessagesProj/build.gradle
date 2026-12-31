@@ -147,9 +147,14 @@ dependencies {
 }
 
 android {
-    externalNativeBuild {
-        cmake {
-            path 'jni/CMakeLists.txt'
+    // CI supplies only the two release libraries per ABI on an exact cache hit.
+    if (providers.gradleProperty("nebulaCachedNative").isPresent()) {
+        sourceSets.release.jniLibs.srcDir("build/ci-native/lib")
+    } else {
+        externalNativeBuild {
+            cmake {
+                path 'jni/CMakeLists.txt'
+            }
         }
     }
 

@@ -13,6 +13,16 @@ dependencies {
     baselineProfile project(':baselineprofile')
 }
 
+// Keep all four ABIs in the universal APK. Only arm64 needs a standalone APK.
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    variant.outputs.each { output ->
+        def abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+        if (abi != null && abi != "arm64-v8a") {
+            output.enabled.set(false)
+        }
+    }
+}
+
 if (rootProject.file('sentry.properties').isFile()) {
     apply plugin: 'io.sentry.android.gradle'
     sentry {

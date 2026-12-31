@@ -2,6 +2,12 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7429
+
+- `TMessagesProj_App/build.gradle` limits release APKs to arm64-v8a and universal. The universal APK keeps support for all four CPU architectures.
+- `.github/workflows/build.yml` and `TMessagesProj/build.gradle` reuse matching compiled release libraries. The workflow checks both APKs, uploads them directly and uses the universal APK for the emulator test.
+- `.github/workflows/release.yml` publishes the same two APKs. `BUILDING.md` documents the downloads and cache. `gradle.properties` increments the build number.
+
 ## Build 7428
 
 - `CheatbotHash.java`, `CheatbotMedia.java` and `CheatbotHashTest.java` compute and test local file SHA-256, photo pHash and video or GIF frame fingerprints. The limits are 10 MiB for photos, 32 MiB for video files, 8 megapixels for decoded frames and 5 minutes for video frame extraction. Unsupported files still use the ID lookup.

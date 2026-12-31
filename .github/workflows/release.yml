@@ -24,7 +24,10 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          name: outputs
+          pattern: 'Nebulagram-*.apk'
+          path: apk/release
+          merge-multiple: true
+          skip-decompress: true
 
       - name: Display downloaded files
         run: ls -R
@@ -32,9 +35,8 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
-          files: |
-            apk/**/*.apk
-            bundle/**/*.aab
+          fail_on_unmatched_files: true
+          files: apk/**/*.apk
 
       - name: Check optional Telegram publisher
         id: telegram

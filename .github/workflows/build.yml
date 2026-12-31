@@ -17,9 +17,8 @@ jobs:
       artifact-metadata: write
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
-      CCACHE_HARDLINK: "true"
       CCACHE_NOHASHDIR: "true"
-      CCACHE_MAXSIZE: "2G"
+      CCACHE_MAXSIZE: "4G"
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
     steps:
       - name: Free space for the native build on the disposable hosted runner
@@ -38,11 +37,6 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-
-      - name: Set up ccache
-        uses: Chocobo1/setup-ccache-action@v1
-        with:
-          remove_stale_cache: false
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -65,6 +59,7 @@ jobs:
           echo 'android.native.buildOutput=verbose' >> ~/.gradle/gradle.properties
 
       - name: Configure signing and app credentials
+        id: config
         env:
           KEYSTORE_JKS: ${{ secrets.KEYSTORE_JKS }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -118,67 +113,86 @@ jobs:
           Path("local.properties").write_text("".join(k + "=" + escape(v) + "\n" for k, v in values.items()))
           PYTHON
 
-      - name: Build with Gradle
-        run: |
-          ./gradlew :TMessagesProj:testDebugUnitTest --tests 'tw.nekomimi.nekogram.nebula.*'
-          ./gradlew assembleRelease
-          ./gradlew bundlePlay
-          if [ -f sentry.properties ]; then ./gradlew sentryUploadSourceBundlePlay; fi
+          # The JNI code pins the release package and signing certificate. Never
+          # reuse libraries across changes to either, the toolchain or JNI tree.
+          set -o pipefail
+          key=$({
+            git ls-tree HEAD -- TMessagesProj/jni TMessagesProj/build.gradle build.gradle gradle/wrapper
+            grep '^APP_PACKAGE=' gradle.properties
+            keytool -exportcert -keystore keystore.jks -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS"
+          } | sha256sum | cut -d' ' -f1)
+          echo "native_key=$key" >> "$GITHUB_OUTPUT"
 
-      - name: Check release signatures and application ID
+      - name: Restore matching release libraries
+        id: native
+        uses: actions/cache@v5
+        with:
+          path: TMessagesProj/build/ci-native
+          key: native-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.config.outputs.native_key }}
+
+      - name: Set up ccache for native compilation
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: Chocobo1/setup-ccache-action@v1
+        with:
+          remove_stale_cache: false
+
+      - name: Build with Gradle
+        env:
+          NATIVE_HIT: ${{ steps.native.outputs.cache-hit }}
         run: |
+          set -euo pipefail
+          cache=TMessagesProj/build/ci-native
+          args=()
+          if [[ "$NATIVE_HIT" == true ]]; then
+            (cd "$cache" && sha256sum --check SHA256SUMS)
+            args+=(-PnebulaCachedNative)
+          fi
+          args+=(:TMessagesProj:testDebugUnitTest --tests 'tw.nekomimi.nekogram.nebula.*' :TMessagesProj_App:assembleRelease)
+          if [[ -f sentry.properties ]]; then args+=(:TMessagesProj_App:sentryUploadSourceBundleRelease); fi
+          ./gradlew "${args[@]}"
+          if [[ "$NATIVE_HIT" != true ]]; then
+            for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+              mkdir -p "$cache/lib/$abi"
+              cp TMessagesProj/build/intermediates/cxx/RelWithDebInfo/*/obj/"$abi"/lib{tmessages.49,twidget}.so "$cache/lib/$abi/"
+            done
+            (cd "$cache" && sha256sum lib/*/*.so > SHA256SUMS)
+          fi
+
+      - name: Check both APKs, signatures, application ID and native libraries
+        run: |
+          set -euo pipefail
           tools="$ANDROID_HOME/build-tools/37.0.0"
-          for apk in TMessagesProj_App/build/outputs/apk/release/*.apk; do
+          cd TMessagesProj_App/build/outputs/apk/release
+          apks=(*.apk)
+          [[ ${#apks[@]} == 2 ]]
+          for apk in *-arm64-v8a.apk *-universal.apk; do
             "$tools/apksigner" verify "$apk"
             "$tools/aapt" dump badging "$apk" | grep -F "package: name='in.aoinetwork.nebulagram' "
+            abis=(arm64-v8a)
+            if [[ "$apk" == *-universal.apk ]]; then abis+=(armeabi-v7a x86 x86_64); fi
+            for abi in "${abis[@]}"; do
+              unzip -tqq "$apk" "lib/$abi/libtmessages.49.so" "lib/$abi/libtwidget.so"
+            done
           done
 
       - name: Attest
         if: github.event.repository.private == false
         uses: actions/attest@v4
         with:
-          subject-path: '${{ github.workspace }}/TMessagesProj_App/build/outputs'
+          subject-path: '${{ github.workspace }}/TMessagesProj_App/build/outputs/apk/release/*.apk'
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: outputs
-          path: TMessagesProj_App/build/outputs
-
-      - name: Upload arm64-v8a build apk
+      - name: Upload arm64-v8a APK
         uses: actions/upload-artifact@v7
         with:
           path: TMessagesProj_App/build/outputs/apk/release/*-arm64-v8a.apk
+          if-no-files-found: error
           archive: false
 
-      - name: Upload armeabi-v7a build apk
-        uses: actions/upload-artifact@v7
-        with:
-          path: TMessagesProj_App/build/outputs/apk/release/*-armeabi-v7a.apk
-          archive: false
-
-      - name: Upload universal build apk
+      - name: Upload universal APK
         uses: actions/upload-artifact@v7
         with:
           path: TMessagesProj_App/build/outputs/apk/release/*-universal.apk
-          archive: false
-
-      - name: Upload x86 build apk
-        uses: actions/upload-artifact@v7
-        with:
-          path: TMessagesProj_App/build/outputs/apk/release/*-x86.apk
-          archive: false
-
-      - name: Upload x86_64 build apk
-        uses: actions/upload-artifact@v7
-        with:
-          path: TMessagesProj_App/build/outputs/apk/release/*-x86_64.apk
-          archive: false
-
-      - name: Upload build bundle
-        uses: actions/upload-artifact@v7
-        with:
-          path: TMessagesProj_App/build/outputs/bundle/play/*-play.aab
+          if-no-files-found: error
           archive: false
 
   startup:
@@ -190,7 +204,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: outputs
+          pattern: 'Nebulagram-*-universal.apk'
+          merge-multiple: true
+          skip-decompress: true
       - name: Launch the signed APK on Android 15
         run: |
           set -euo pipefail
@@ -199,13 +215,18 @@ jobs:
           sdkmanager "emulator" "platform-tools" "$image"
           sudo chgrp "$(id -gn)" /dev/kvm
           sudo chmod g+rw /dev/kvm
-          echo no | avdmanager create avd --name startup --package "$image"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name startup --package "$image" --path "$ANDROID_AVD_HOME/startup.avd"
+          emulator -list-avds | grep -Fx startup
           emulator -avd startup -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'tail -30 "$RUNNER_TEMP/emulator.log"; adb logcat -b crash -d -t 100' ERR
+          trap 'tail -30 "$RUNNER_TEMP/emulator.log"; timeout 10 adb logcat -b crash -d -t 100 || true' ERR
           timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb install apk/release/*-x86_64.apk
+          adb install Nebulagram-*-universal.apk
           app=in.aoinetwork.nebulagram
           adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app"
           sleep 15
