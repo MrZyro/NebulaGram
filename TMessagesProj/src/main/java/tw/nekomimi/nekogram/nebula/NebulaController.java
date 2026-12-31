@@ -187,6 +187,7 @@ public final class NebulaController {
     }
 
     public static void logout(int account) {
+        Contributions.logout(account);
         AndroidUtilities.runOnUIThread(() -> {
             pending.keySet().removeIf(key -> key.account() == account);
             transientResults.entrySet().removeIf(entry -> {

@@ -18,6 +18,14 @@ If Telegram already has a complete local copy, the app can include its SHA-256 a
 
 A hit shows **Name · from Cheatbot**. Tap the line to copy the name. Misses and service failures stay silent. On photos, Search Nebula replaces this line and takes priority over any late database response. Videos and GIFs keep their normal playback controls. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
 
+## Contribute characters
+
+Build 7431 adds **Settings → Nebulagram Settings → Chat → Contribute characters**. The first-run notice offers Keep on (default) and Turn off. Nothing is contributed until you respond. Personal conversations require a separate opt-in for each account. Only share information you have permission to share. Disabling contributions clears saved outboxes and the personal-chat permission. Previously submitted records stay on the server. Automatic name lookup and manual search are independent settings.
+
+While active, the app checks for new caption patterns at api.aoinetwork.in every minute. For incoming, loaded and edited bot, group and channel photo/video/GIF messages, it checks captions on the device. A match contributes the extracted name, available anime, rarity, character ID, price and rarity color, pattern ID and version, source type, media type, unique ID, dimensions, size, MIME type, duration and cached-file fingerprints. A random event ID deduplicates retries. Up to 512 pending items per account are saved locally. Server operators can see the connecting IP and patterns can recognize repeated media. Other users can look up names immediately.
+
+Contributions exclude protected, ephemeral, paid, secret and hidden media. No original media, full caption, chat, message or account identifier, file reference or access hash is included. No media download is started. The queue retries temporary failures. Logout clears the account’s queue.
+
 ## Privacy
 
 Only a manual search can upload an image. The app prefers the Telegram photo size selected by the bot’s default rules if available locally, falling back to the displayed photo. It re-encodes the pixels as JPEG at up to 1280 px on the long side. The JPEG goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. This JPEG request omits captions, Telegram IDs, file names and original metadata. Scrolling never triggers model inference.

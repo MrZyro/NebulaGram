@@ -2,6 +2,12 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7431
+
+- Added an initial disclosure, contribution setting and separate personal-chat opt-in. Matching runs on loaded, new and edited captions with RE2/J.
+- Added pattern version checks, a per-account offline queue, late local fingerprints, logout cleanup and lookup miss invalidation.
+- Run CaptionRulesTest with the other Nebula unit tests. Check opt-out before and after restart and verify only character fields and media metadata reach the API.
+
 ## Build 7430
 
 - `NebulaGallery.java`, `ChatActivity.java` and `PhotoViewer.java` add a confirmation for saving a single protected group or channel photo from the chat menu or viewer. The existing gallery writer handles the local file.
