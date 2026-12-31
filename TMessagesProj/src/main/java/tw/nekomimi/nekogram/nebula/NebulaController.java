@@ -1,7 +1,6 @@
 package tw.nekomimi.nekogram.nebula;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
@@ -34,19 +33,12 @@ public final class NebulaController {
         static final NebulaClient client = new NebulaClient();
     }
 
-    public static boolean isPrivateGroup(TLRPC.Chat chat) {
-        return chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && !ChatObject.isPublic(chat);
-    }
-
-    private static boolean restricted(MessageObject message, TLRPC.Chat chat) {
-        return message.messageOwner.noforwards || (chat != null && chat.noforwards)
-                || MessagesController.getInstance(message.currentAccount).isPeerNoForwards(message.getDialogId());
-    }
-
-    static boolean protectedGroup(MessageObject message) {
-        if (message.getDialogId() >= 0) return false;
-        var chat = MessagesController.getInstance(message.currentAccount).getChat(-message.getDialogId());
-        return isPrivateGroup(chat) && restricted(message, chat);
+    private static NebulaPhotoAccess access(MessageObject message) {
+        long dialogId = message.getDialogId();
+        var controller = MessagesController.getInstance(message.currentAccount);
+        boolean noForwards = message.messageOwner.noforwards || controller.isPeerNoForwards(dialogId);
+        return NebulaPhotoAccess.forPeer(dialogId < 0 ? controller.getChat(-dialogId) : null,
+                dialogId > 0 && noForwards ? controller.getUser(dialogId) : null, noForwards);
     }
 
     static Key key(MessageObject message) {
@@ -60,9 +52,7 @@ public final class NebulaController {
                 || media.ttl_seconds != 0 || media.photo == null || media.photo.id == 0 || message.hasRevealedExtendedMedia()) {
             return null;
         }
-        var controller = MessagesController.getInstance(message.currentAccount);
-        var chat = message.getDialogId() < 0 ? controller.getChat(-message.getDialogId()) : null;
-        if (restricted(message, chat) && !isPrivateGroup(chat)) return null;
+        if (access(message) == NebulaPhotoAccess.HIDDEN) return null;
         long user = UserConfig.getInstance(message.currentAccount).getClientUserId();
         return user == 0 ? null : new Key(message.currentAccount, user, media.photo.id);
     }
@@ -111,26 +101,28 @@ public final class NebulaController {
         changed(key);
     }
 
-    static void search(MessageObject message, ImageReceiver image) {
+    // Return false only when the same photo needs explicit confirmation before upload.
+    static boolean search(MessageObject message, ImageReceiver image, Key confirmed) {
         Key key = key(message);
-        if (key == null || pending.containsKey(key)) return;
+        if (key == null || pending.containsKey(key)) return true;
         NebulaResult saved = cache.get(key);
         if (saved != null) {
             if ("no_match".equals(saved.status)) brief(key);
             else changed(key);
-            return;
+            return true;
         }
         if (pending.size() >= 2) {
             brief(key);
-            return;
+            return true;
         }
+        if (access(message) == NebulaPhotoAccess.CONFIRM && !key.equals(confirmed)) return false;
         var photo = MessageObject.getMedia(message.messageOwner).photo;
         var preferred = NebulaImageHelper.preferred(photo.sizes);
         ImageReceiver.BitmapHolder holder = image.getBitmapSafe();
         if (holder == null || holder.bitmap == null || holder.bitmap.isRecycled()) {
             if (holder != null) holder.release();
             brief(key);
-            return;
+            return true;
         }
         Runnable old = transientResults.remove(key);
         if (old != null) AndroidUtilities.cancelRunOnUIThread(old);
@@ -168,6 +160,7 @@ public final class NebulaController {
                 });
             }
         });
+        return true;
     }
 
     public static void logout(int account) {

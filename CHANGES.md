@@ -13,9 +13,11 @@ The new Java classes live in `TMessagesProj/src/main/java/tw/nekomimi/nekogram/n
 | `NebulaImageHelper.java` | Downscale and re-encode image pixels on a worker. |
 | `NebulaCache.java` | Keep compact per-photo results in memory and private preferences. |
 | `NebulaController.java` | Check privacy, deduplicate uploads, update visible cells and expire notices. |
+| `NebulaPhotoAccess.java` | Apply the same search and upload confirmation rules to both chat and message restrictions. |
 | `NebulaOverlay.java` | Draw and hit-test the rounded search button and assemble album results. |
 | `NebulaResultLayout.java` | Measure and draw plain text in the chat bubble. |
 | `TMessagesProj/src/test/java/tw/nekomimi/nekogram/nebula/NebulaClientTest.java` | Mock requests, statuses, malformed data and retries. |
+| `TMessagesProj/src/test/java/tw/nekomimi/nekogram/nebula/NebulaPhotoAccessTest.java` | Check restricted bot chats, groups, supergroups, broadcast channels and personal chats. |
 
 ## Android integration
 

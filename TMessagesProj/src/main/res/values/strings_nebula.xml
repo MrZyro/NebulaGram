@@ -2,7 +2,7 @@
 <resources>
     <string name="NebulaButton">Nebula button</string>
     <string name="NebulaButtonInfo">Show Search Nebula on photos. Tapping sends a small copy to api.aoinetwork.in for character recognition. Tap a result to copy one character name.</string>
-    <string name="NebulaGroupConfirm">This private group restricts copying. Search sends a small copy of this photo to api.aoinetwork.in. Only send it if you have permission to share it.</string>
+    <string name="NebulaProtectedConfirm">Saving or forwarding this photo is restricted. Search sends a copy to api.aoinetwork.in for character recognition. Only send it if you have permission to share it.</string>
     <string name="NebulaSearch">Search Nebula</string>
     <string name="NebulaUploading">Uploading…</string>
     <string name="NebulaRetrying">Retrying…</string>

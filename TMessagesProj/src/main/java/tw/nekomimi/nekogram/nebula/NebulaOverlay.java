@@ -201,23 +201,20 @@ public final class NebulaOverlay {
     }
 
     public void search(ImageReceiver image) {
-        if (key == null || !key.equals(NebulaController.key(message))) return;
-        if (!NebulaController.protectedGroup(message) || NebulaController.result(key) != null) {
-            NebulaController.search(message, image);
-            return;
-        }
-        // A private group's restricted photo must never leave the device on an accidental tap.
+        Key requested = key;
+        if (requested == null || !requested.equals(NebulaController.key(message))) return;
+        if (NebulaController.search(message, image, null)) return;
         var view = image.getParentView();
         if (view == null || !view.isAttachedToWindow()) return;
         MessageObject original = message;
         new AlertDialog.Builder(view.getContext())
                 .setTitle(getString(R.string.NebulaSearch))
-                .setMessage(getString(R.string.NebulaGroupConfirm))
+                .setMessage(getString(R.string.NebulaProtectedConfirm))
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .setPositiveButton(getString(R.string.Send), (dialog, which) -> {
-                    if (message == original && view.isAttachedToWindow() && image.getParentView() == view
-                            && key != null && key.equals(NebulaController.key(original))) {
-                        NebulaController.search(original, image);
+                    if (message == original && requested.equals(key) && view.isAttachedToWindow()
+                            && image.getParentView() == view && requested.equals(NebulaController.key(original))) {
+                        NebulaController.search(original, image, requested);
                     }
                 }).show();
     }
