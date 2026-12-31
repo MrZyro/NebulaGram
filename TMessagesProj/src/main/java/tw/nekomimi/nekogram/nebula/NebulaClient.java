@@ -17,7 +17,7 @@ import okhttp3.Response;
 /** Only invoked on a worker after a user-initiated search. No redirects or implicit retries. */
 final class NebulaClient {
     static final int MAX_BYTES = 10 * 1024 * 1024;
-    private static final String BASE = "https://api.aoinetwork.in";
+    static final String BASE = "https://api.aoinetwork.in";
     private final OkHttpClient client;
     private final Delay delay;
 

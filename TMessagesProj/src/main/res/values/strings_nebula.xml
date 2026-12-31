@@ -15,4 +15,8 @@
     <string name="NebulaPhoto">Nebula · Photo %1$d</string>
     <string name="NebulagramCredits">Based on Nekogram and Telegram for Android · GNU GPLv2</string>
     <string name="NebulagramUpstream">Nekogram project</string>
+    <string name="CheatbotLookup">Cheatbot auto lookup</string>
+    <string name="CheatbotLookupInfo">When the Nebula button is on, automatically send visible photo IDs to api.aoinetwork.in to look up names, including in groups and bot chats. Photos are uploaded only when you search with Nebula.</string>
+    <string name="CheatbotSource">from Cheatbot</string>
+    <string name="CheatbotPhoto">Photo %1$d</string>
 </resources>

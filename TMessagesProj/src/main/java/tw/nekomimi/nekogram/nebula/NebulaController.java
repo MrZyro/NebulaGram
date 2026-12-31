@@ -62,11 +62,22 @@ public final class NebulaController {
         else visible.remove(overlay);
     }
 
+    static boolean stillVisible(Key key) {
+        for (NebulaOverlay overlay : visible) if (overlay.showing(key)) return true;
+        return false;
+    }
+
+    static void photoVisible(Key key) {
+        if (CheatbotLookup.enabled() && !pending.containsKey(key) && !transientResults.containsKey(key)
+                && cache.get(key) == null) CheatbotLookup.visible(key);
+    }
+
     public static void refreshVisiblePhotos() {
+        if (!CheatbotLookup.enabled()) CheatbotLookup.clear(-1);
         for (NebulaOverlay overlay : new ArrayList<>(visible)) overlay.changed(null);
     }
 
-    private static void changed(Key key) {
+    static void changed(Key key) {
         for (NebulaOverlay overlay : new ArrayList<>(visible)) overlay.changed(key);
     }
 
@@ -116,6 +127,7 @@ public final class NebulaController {
             return true;
         }
         if (access(message) == NebulaPhotoAccess.CONFIRM && !key.equals(confirmed)) return false;
+        CheatbotLookup.dismiss(key);
         var photo = MessageObject.getMedia(message.messageOwner).photo;
         var preferred = NebulaImageHelper.preferred(photo.sizes);
         ImageReceiver.BitmapHolder holder = image.getBitmapSafe();
@@ -171,6 +183,7 @@ public final class NebulaController {
                 AndroidUtilities.cancelRunOnUIThread(entry.getValue());
                 return true;
             });
+            CheatbotLookup.clear(account);
             cache.clear(account);
         });
     }

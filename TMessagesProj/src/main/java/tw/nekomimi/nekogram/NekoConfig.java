@@ -118,6 +118,7 @@ public class NekoConfig {
     public static boolean preferIPv6 = false;
     public static boolean preferOriginalQuality = false;
     public static boolean nebulaButton = true;
+    public static boolean cheatbotLookup = true;
     public static boolean quickForward = false;
     public static boolean reducedColors = false;
     public static boolean shouldNOTTrustMe = false;
@@ -226,6 +227,7 @@ public class NekoConfig {
             preferIPv6 = preferences.getBoolean("preferIPv6", false);
             preferOriginalQuality = preferences.getBoolean("preferOriginalQuality", false);
             nebulaButton = preferences.getBoolean("nebulaButton", true);
+            cheatbotLookup = preferences.getBoolean("cheatbotLookup", true);
             quickForward = preferences.getBoolean("quickForward", false);
             reducedColors = preferences.getBoolean("reducedColors", false);
             shouldNOTTrustMe = preferences.getBoolean("shouldNOTTrustMe", false);
@@ -1038,6 +1040,12 @@ public class NekoConfig {
     public static void toggleNebulaButton() {
         nebulaButton = !nebulaButton;
         preferences.edit().putBoolean("nebulaButton", nebulaButton).apply();
+        tw.nekomimi.nekogram.nebula.NebulaController.refreshVisiblePhotos();
+    }
+
+    public static void toggleCheatbotLookup() {
+        cheatbotLookup = !cheatbotLookup;
+        preferences.edit().putBoolean("cheatbotLookup", cheatbotLookup).apply();
         tw.nekomimi.nekogram.nebula.NebulaController.refreshVisiblePhotos();
     }
 

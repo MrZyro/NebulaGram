@@ -28,7 +28,17 @@ final class NebulaResultLayout {
         if (key == null) return;
         NebulaResult result = NebulaController.result(key);
         int notice = NebulaController.notice(key, result);
-        if (notice == 0 && (result == null || result.entries.isEmpty())) return;
+        if (notice == 0 && result == null) {
+            String name = CheatbotLookup.name(key);
+            if (name == null) return;
+            if (text.length() > 0) text.append('\n');
+            int start = text.length();
+            if (position > 0) text.append(LocaleController.formatString(R.string.CheatbotPhoto, position)).append(" · ");
+            text.append(name).append(" · ").append(getString(R.string.CheatbotSource));
+            targets.add(new Target(start, text.length(), name));
+            return;
+        }
+        if (notice == 0 && result.entries.isEmpty()) return;
         if (text.length() > 0) text.append('\n');
         int start = text.length();
         text.append(position > 0 ? LocaleController.formatString(R.string.NebulaPhoto, position) : "Nebula");

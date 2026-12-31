@@ -8,13 +8,21 @@ Tap **Search Nebula** in the upper-left corner of a photo. Nebula identifies cha
 
 The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The original launcher artwork is retained.
 
+## Automatic name lookup
+
+**Settings → Nebulagram Settings → Chat → Cheatbot auto lookup** is on by default. It works while the Nebula button is enabled. Turning only auto lookup off keeps manual search available.
+
+For eligible photos visible in a chat, the app sends batches of up to 12 Telegram file unique IDs to `https://api.aoinetwork.in/api/v1/cheatbot/lookup`. This includes eligible bot and group photos with forwarding restrictions. The service sees your network address and can recognize repeated identifiers. This request contains no photo bytes, file reference, access hash, caption, chat, message or account ID. A file unique ID alone cannot download the photo.
+
+A database hit shows **Name · from Cheatbot**. Tap the line to copy the name. An unknown ID or unavailable service leaves the bubble unchanged. A new upload of the same picture may have another ID. Search Nebula replaces this line and takes priority over any late database response. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
+
 ## Privacy
 
-Only a search tap starts a request. The app prefers the Telegram photo size selected by the bot’s default rules if available locally, falling back to the displayed photo. It re-encodes the pixels as JPEG at up to 1280 px on the long side. The JPEG goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. Nebulagram omits captions, Telegram IDs, file names and original metadata. It makes no startup or scrolling requests to Nebula.
+Only a manual search can upload an image. The app prefers the Telegram photo size selected by the bot’s default rules if available locally, falling back to the displayed photo. It re-encodes the pixels as JPEG at up to 1280 px on the long side. The JPEG goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. This JPEG request omits captions, Telegram IDs, file names and original metadata. Scrolling never triggers model inference.
 
 In bot chats and public or private groups, **Search Nebula** also appears on regular photos with saving or forwarding restricted. When the photo or chat has this restriction, tap **Send** to confirm each new upload. Only confirm if you have permission to share the photo. Telegram’s restrictions still apply to the original message and media. Secret chats, disappearing media, paid media, unrevealed spoilers, and protected photos in broadcast channels and personal chats with other people are excluded.
 
-Successful results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. Reading or copying an existing result uses the local cache. A separately uploaded copy with a new Telegram photo ID may need a new search.
+Successful manual results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. Reading or copying an existing result uses the local cache. A separately uploaded copy with a new Telegram photo ID may need a new search.
 
 ## Build and contribute
 

@@ -2,6 +2,14 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7427
+
+- `CheatbotClient.java` and `CheatbotClientTest.java` encode and verify Kurigram file unique IDs and the ID-only batch API.
+- `CheatbotLookup.java`, `NebulaController.java` and `NebulaOverlay.java` schedule visible photos, cache results and discard stale responses after manual search, logout or opt-out.
+- `NebulaClient.java` shares its API origin. `NebulaResultLayout.java` adds the copyable source line.
+- `NekoConfig.java`, `settings/NekoChatSettingsActivity.java` and `strings_nebula.xml` add the automatic lookup setting and describe the data sent.
+- `gradle.properties` increments the app build. `README.md`, `BUILDING.md` and this file document the feature and its checks.
+
 ## Nebula
 
 The new Java classes live in `TMessagesProj/src/main/java/tw/nekomimi/nekogram/nebula/`.

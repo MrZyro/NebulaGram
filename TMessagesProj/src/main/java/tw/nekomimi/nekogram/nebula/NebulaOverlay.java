@@ -37,6 +37,7 @@ public final class NebulaOverlay {
     private MessageObject message;
     private MessageObject.GroupedMessages group;
     private Key key;
+    private boolean displayed;
     private Content content;
     private Target copyTarget;
     private boolean copying;
@@ -59,6 +60,7 @@ public final class NebulaOverlay {
         message = photo;
         group = album;
         key = NebulaController.key(photo);
+        displayed = false;
         content = content();
         NebulaController.observe(this, true);
     }
@@ -74,6 +76,10 @@ public final class NebulaOverlay {
         copying = false;
         button.setEmpty();
         tracking = pressed = false;
+    }
+
+    boolean showing(Key photo) {
+        return displayed && photo.equals(key);
     }
 
     private Content content() {
@@ -126,7 +132,11 @@ public final class NebulaOverlay {
         float top = image.getImageY() + inset;
         button.set(left, top, left + natural * scale, top + dp(26) * scale);
         canvas.save();
-        canvas.clipRect(image.getImageX(), image.getImageY(), image.getImageX2(), image.getImageY2());
+        if (canvas.clipRect(image.getImageX(), image.getImageY(), image.getImageX2(), image.getImageY2())
+                && !displayed && image.getParentView() != null && image.getParentView().isAttachedToWindow()) {
+            displayed = true;
+            NebulaController.photoVisible(key);
+        }
         paint.setColor(pressed ? 0xcc000000 : 0x99000000);
         canvas.drawRoundRect(button, dp(12), dp(12), paint);
         paint.setColor(Color.WHITE);

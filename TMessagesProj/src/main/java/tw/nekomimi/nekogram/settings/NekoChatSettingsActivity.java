@@ -54,6 +54,7 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
 
     private final int ignoreBlockedRow = rowId++;
     private final int nebulaButtonRow = rowId++;
+    private final int cheatbotRow = rowId++;
     private final int quickForwardRow = rowId++;
     private final int hideKeyboardOnChatScrollRow = rowId++;
     private final int tryToOpenAllLinksInIVRow = rowId++;
@@ -113,6 +114,8 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         items.add(UItem.asCheck(ignoreBlockedRow, LocaleController.getString(R.string.IgnoreBlocked), LocaleController.getString(R.string.IgnoreBlockedAbout)).slug("ignoreBlocked").setChecked(NekoConfig.ignoreBlocked));
         items.add(UItem.asCheck(nebulaButtonRow, LocaleController.getString(R.string.NebulaButton),
                 LocaleController.getString(R.string.NebulaButtonInfo)).slug("nebulaButton").setChecked(NekoConfig.nebulaButton));
+        items.add(UItem.asCheck(cheatbotRow, LocaleController.getString(R.string.CheatbotLookup),
+                LocaleController.getString(R.string.CheatbotLookupInfo)).slug("cheatbotLookup").setChecked(NekoConfig.cheatbotLookup));
         items.add(UItem.asCheck(quickForwardRow, LocaleController.getString(R.string.QuickForward)).slug("quickForward").setChecked(NekoConfig.quickForward));
         items.add(UItem.asCheck(hideKeyboardOnChatScrollRow, LocaleController.getString(R.string.HideKeyboardOnChatScroll)).slug("hideKeyboardOnChatScroll").setChecked(NekoConfig.hideKeyboardOnChatScroll));
         items.add(UItem.asCheck(tryToOpenAllLinksInIVRow, LocaleController.getString(R.string.OpenAllLinksInInstantView)).slug("tryToOpenAllLinksInIV").setChecked(NekoConfig.tryToOpenAllLinksInIV));
@@ -416,6 +419,9 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         } else if (id == nebulaButtonRow) {
             NekoConfig.toggleNebulaButton();
             if (view instanceof TextCheckCell check) check.setChecked(NekoConfig.nebulaButton);
+        } else if (id == cheatbotRow) {
+            NekoConfig.toggleCheatbotLookup();
+            if (view instanceof TextCheckCell check) check.setChecked(NekoConfig.cheatbotLookup);
         } else if (id == quickForwardRow) {
             NekoConfig.toggleQuickForward();
             if (view instanceof TextCheckCell) {
