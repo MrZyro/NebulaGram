@@ -2,6 +2,15 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins and internal Java package names remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7432
+
+- `NebulaGallery.java` routes downloaded videos to the gallery and documents to Downloads. It checks file size, looks for a completed alternate video quality and verifies the selected attachment again after confirmation.
+- `ChatActivity.java`, `PhotoViewer.java` and `strings_nebula.xml` provide the menu options, permission reminders and save feedback for single attachments.
+- `MediaController.java` passes the sanitized download name to Android’s MediaStore. `NebulaGalleryTest.java` covers destinations, names, partial files, exclusions and selection changes.
+- `README.md` explains the steps and `gradle.properties` sets the new build number.
+- `LaunchActivity.java`, `MainTabsActivity.java` and `NekoChatSettingsActivity.java` replace the contribution prompt and toggles with a permanent explanation in Chat settings. The optional community invitation is independent.
+- `Contributions.java`, `PublicCharacterCards.java` and `PublicCharacterCardsTest.java` restrict automatic submissions to public character posts and discard the previous queue on upgrade.
+
 ## Build 7431
 
 - Replaced the default launcher, notification, introduction, Android 12 splash and store artwork with the NebulaGram orbit mark. The Aoi community invitation can be skipped. Both links remain in Settings.

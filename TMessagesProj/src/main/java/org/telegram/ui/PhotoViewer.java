@@ -5023,7 +5023,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     if (currentMessageObject != null && !allowShare) {
                         NebulaGallery.confirm(parentActivity, currentMessageObject, PhotoViewer.this::showAlertDialog,
-                                () -> BulletinFactory.createSaveToGalleryBulletin(containerView, false, 0xf9222222, 0xffffffff).show());
+                                target -> BulletinFactory.createSaveToGalleryBulletin(containerView, target == NebulaGallery.Target.VIDEO, 0xf9222222, 0xffffffff).show());
                         return;
                     }
                     if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && parentActivity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -6003,7 +6003,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         menuItem.getPopupLayout().setFitItems(true);
 
         chooseDownloadQualityLayout = new ChooseDownloadQualityLayout(activityContext, menuItem.getPopupLayout().getSwipeBack(), (messageObject, quality) -> {
-            if (quality == null) return;
+            if (!allowShare || quality == null) return;
             TLRPC.Document document = quality.getDownloadDocument();
             if (document == null) return;
             File f = FileLoader.getInstance(currentAccount).getPathToAttach(document, null, false, true);
@@ -6030,7 +6030,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         galleryButton = menuItem.addSwipeBackItem(R.drawable.msg_gallery, null, getString(R.string.SaveToGallery), chooseDownloadQualityLayout.layout).setColors(0xfffafafa, 0xfffafafa);
         galleryButton.setOnClickListener(v -> {
-            if (currentMessageObject != null && currentMessageObject.hasVideoQualities() && chooseDownloadQualityLayout.update(currentMessageObject)) {
+            if (allowShare && currentMessageObject != null && currentMessageObject.hasVideoQualities() && chooseDownloadQualityLayout.update(currentMessageObject)) {
                 galleryButton.openSwipeBack();
                 return;
             }
@@ -8750,7 +8750,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             lastQualityIndexSelected = -1;
             return;
         }
-        galleryButton.setRightIcon(R.drawable.msg_arrowright);
+        galleryButton.setRightIcon(allowShare ? R.drawable.msg_arrowright : 0);
 //        videoItem.setVisibility(View.VISIBLE);
         chooseSpeedLayout.setVisibility(View.GONE);
         videoQualityLayout.setVisibility(View.VISIBLE);
@@ -15040,9 +15040,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
             if (isEmbedVideo || newMessageObject.messageOwner.ttl != 0 && newMessageObject.messageOwner.ttl < 60 * 60 || noforwards) {
                 allowShare = false;
-                boolean savePhoto = noforwards && !isEmbedVideo && NebulaGallery.eligible(newMessageObject);
-                galleryButton.setVisibility(savePhoto ? View.VISIBLE : View.GONE);
-                galleryGap.setVisibility(savePhoto ? View.VISIBLE : View.GONE);
+                boolean saveMedia = noforwards && !isEmbedVideo && NebulaGallery.canSaveToGallery(newMessageObject);
+                galleryButton.setVisibility(saveMedia ? View.VISIBLE : View.GONE);
+                galleryGap.setVisibility(saveMedia ? View.VISIBLE : View.GONE);
                 menuItem.hideSubItem(gallery_menu_copy);
                 menuItem.hideSubItem(gallery_menu_share);
                 if (hasLens) menuItem.hideSubItem(gallery_menu_lens);

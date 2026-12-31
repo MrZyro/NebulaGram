@@ -22,13 +22,13 @@ A hit shows **Name · from Cheatbot**. Tap the line to copy the name. Misses and
 
 Open [Aoi Network](https://t.me/aoinetwork) for updates or [Aoi Dev Chat](https://t.me/aoidevchat) for discussion. The optional invitation appears once after login. Both links are always available in Nebulagram Settings. Joining and leaving are handled by Telegram.
 
-## Contribute characters
+## Automatic public character contributions
 
-Build 7431 adds **Settings → Nebulagram Settings → Chat → Contribute characters**. The first-run notice offers Keep on (default) and Turn off. Nothing is contributed until you respond. Personal conversations require a separate opt-in for each account. Only share information you have permission to share. Disabling contributions clears saved outboxes and the personal-chat permission. Previously submitted records stay on the server. Automatic name lookup and manual search are independent settings.
+While the app is active, it checks for updated caption patterns about once a minute. The app matches captions on the device for incoming character cards posted by bots in public groups and original posts in public channels. A card needs a name and at least one of anime, character ID or rarity. This feature works automatically, independently of Search Nebula and the optional Cheatbot lookup. **Nebulagram Settings → Chat** explains what it shares.
 
-While active, the app checks for new caption patterns at api.aoinetwork.in every minute. For incoming, loaded and edited bot, group and channel photo/video/GIF messages, it checks captions on the device. A match contributes the extracted name, available anime, rarity, character ID, price and rarity color, pattern ID and version, source type, media type, unique ID, dimensions, size, MIME type, duration and cached-file fingerprints. A random event ID deduplicates retries. Up to 512 pending items per account are saved locally. Server operators can see the connecting IP and patterns can recognize repeated media. Other users can look up names immediately.
+A match sends the extracted character fields, pattern ID and version, source type, unique media ID, media type, size, dimensions, MIME type, duration and available local fingerprints to api.aoinetwork.in. The service sees the connecting IP and can recognize repeated media. A random event ID identifies each contribution for retries. Up to 512 pending entries per account are kept locally. Logout clears that account’s queue. Upgrading from 7431 clears all pending contributions from the earlier policy before any upload.
 
-Contributions exclude protected, ephemeral, paid, secret and hidden media. No original media, full caption, chat, message or account identifier, file reference or access hash is included. No media download is started. The queue retries temporary failures. Logout clears the account’s queue.
+The contributor skips personal conversations (including direct bot chats), private groups and channels, user posts in groups, forwards, protected, ephemeral, paid, secret and hidden media. It starts no media downloads. It sends no media files, full captions, chat IDs, message IDs, account IDs, file references or access hashes.
 
 ## Privacy
 
@@ -38,11 +38,13 @@ In bot chats and public or private groups, **Search Nebula** also appears on reg
 
 Successful manual results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. Reading or copying an existing result uses the local cache. A separately uploaded copy with a new Telegram photo ID may need a new search.
 
-## Save a group or channel photo
+## Save a file from a group or channel
 
-Download the photo in the chat, then long-press it or open it and tap **⋮ → Save to gallery**. For a protected photo, confirm only if you have permission to save it. Only the selected photo is copied, even in an album. Apps with access to your gallery may see it. Saving does not upload the photo to Nebula.
+Download the attachment in the chat first. Long-press it and choose **Save to gallery** for a photo or video, or **Save to downloads** for a PDF or other document. For photos and videos you can also use the viewer’s **⋮** menu. If only part of a video has streamed, finish downloading a quality before saving it.
 
-This extra action is independent of the Nebula search setting. It excludes private conversations, secret chats, disappearing and view-once photos, hidden spoilers, paid media, videos and live photos. The existing sharing and forwarding controls still apply.
+For protected content, confirm only if you have permission to save a copy. The action copies one selected attachment, even in an album. Photos and videos appear in the gallery. Documents, music files and GIFs saved through this confirmation go to **Downloads → Nebulagram**. Apps with access to these locations may see the copy. Saving sends nothing to Nebula.
+
+This action works independently of the Nebula search setting. It excludes personal conversations, secret chats, disappearing and view-once media, hidden spoilers, paid media, voice and video notes, and live photos. Forwarding and sharing controls stay unchanged.
 
 ## Build and contribute
 

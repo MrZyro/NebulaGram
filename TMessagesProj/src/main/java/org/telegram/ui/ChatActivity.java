@@ -35688,7 +35688,7 @@ public class ChatActivity extends BaseFragment implements
             case OPTION_SAVE_TO_GALLERY: {
                 if (isPeerNoForwards() || selectedObject.messageOwner.noforwards) {
                     NebulaGallery.confirm(getParentActivity(), selectedObject, builder -> showDialog(builder.create()),
-                            () -> BulletinFactory.createSaveToGalleryBulletin(this, false, false, themeDelegate).show());
+                            target -> BulletinFactory.createSaveToGalleryBulletin(this, target == NebulaGallery.Target.VIDEO, false, themeDelegate).show());
                     break;
                 }
                 if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -35957,6 +35957,11 @@ public class ChatActivity extends BaseFragment implements
                 break;
             }
             case OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC: {
+                if (isPeerNoForwards() || selectedObject.messageOwner.noforwards) {
+                    NebulaGallery.confirm(getParentActivity(), selectedObject, builder -> showDialog(builder.create()),
+                            target -> BulletinFactory.of(this).createDownloadBulletin(BulletinFactory.FileType.UNKNOWN, themeDelegate).show());
+                    break;
+                }
                 if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && getParentActivity().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                     getParentActivity().requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
                     selectedObject = null;
@@ -48521,6 +48526,15 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_VIEW_IN_TOPIC);
                     icons.add(R.drawable.msg_viewintopic);
                 }
+                if (noforwards && chatMode != MODE_SCHEDULED) {
+                    NebulaGallery.Target target = NebulaGallery.target(selectedObject);
+                    if (target != null) {
+                        boolean downloads = target == NebulaGallery.Target.DOWNLOADS;
+                        items.add(getString(downloads ? R.string.SaveToDownloads : R.string.SaveToGallery));
+                        options.add(downloads ? OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC : OPTION_SAVE_TO_GALLERY);
+                        icons.add(downloads ? R.drawable.msg_download : R.drawable.msg_gallery);
+                    }
+                }
                 if (type == 2) {
                     if (chatMode != MODE_SCHEDULED) {
 
@@ -48606,11 +48620,7 @@ public class ChatActivity extends BaseFragment implements
                         options.add(OPTION_CLEAR_FILE);
                         icons.add(R.drawable.msg_clear);
                     }
-                    if (noforwards && NebulaGallery.eligible(selectedObject)) {
-                        items.add(LocaleController.getString(R.string.SaveToGallery));
-                        options.add(OPTION_SAVE_TO_GALLERY);
-                        icons.add(R.drawable.msg_gallery);
-                    } else if (!noforwardsOrPaidMedia && !selectedObject.hasRevealedExtendedMedia()) {
+                    if (!noforwardsOrPaidMedia && !selectedObject.hasRevealedExtendedMedia()) {
                         if (selectedObject.isVideo()) {
                             if (!selectedObject.needDrawBluredPreview()) {
                                 items.add(LocaleController.getString(R.string.SaveToGallery));

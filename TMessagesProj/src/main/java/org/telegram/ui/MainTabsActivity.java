@@ -344,8 +344,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public void offerCommunity() {
         if (getParentActivity() == null || LaunchActivity.getLastFragment() != this
                 || !LaunchActivity.isResumed || SharedConfig.isWaitingForPasscodeEnter
-                || !UserConfig.getInstance(currentAccount).isClientActivated()
-                || !tw.nekomimi.nekogram.nebula.Contributions.informed()) return;
+                || !UserConfig.getInstance(currentAccount).isClientActivated()) return;
         var preferences = ApplicationLoader.applicationContext.getSharedPreferences("aoi_invite", Context.MODE_PRIVATE);
         if (preferences.getBoolean("shown", false)) return;
         var dialog = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())

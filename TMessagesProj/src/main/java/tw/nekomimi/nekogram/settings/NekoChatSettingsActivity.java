@@ -20,7 +20,6 @@ import androidx.core.graphics.ColorUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
-import tw.nekomimi.nekogram.nebula.Contributions;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -56,8 +55,6 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
     private final int ignoreBlockedRow = rowId++;
     private final int nebulaButtonRow = rowId++;
     private final int cheatbotRow = rowId++;
-    private final int contributeRow = rowId++;
-    private final int personalRow = rowId++;
     private final int quickForwardRow = rowId++;
     private final int hideKeyboardOnChatScrollRow = rowId++;
     private final int tryToOpenAllLinksInIVRow = rowId++;
@@ -117,12 +114,9 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         items.add(UItem.asCheck(ignoreBlockedRow, LocaleController.getString(R.string.IgnoreBlocked), LocaleController.getString(R.string.IgnoreBlockedAbout)).slug("ignoreBlocked").setChecked(NekoConfig.ignoreBlocked));
         items.add(UItem.asCheck(nebulaButtonRow, LocaleController.getString(R.string.NebulaButton),
                 LocaleController.getString(R.string.NebulaButtonInfo)).slug("nebulaButton").setChecked(NekoConfig.nebulaButton));
-        items.add(UItem.asCheck(contributeRow, LocaleController.getString(R.string.NebulaContribute),
-                LocaleController.getString(R.string.NebulaContributeNotice)).slug("contribute").setChecked(Contributions.enabled()));
-        items.add(UItem.asCheck(personalRow, LocaleController.getString(R.string.NebulaPersonal),
-                LocaleController.getString(R.string.NebulaPersonalInfo)).slug("contributePersonal").setChecked(Contributions.personal(currentAccount)));
         items.add(UItem.asCheck(cheatbotRow, LocaleController.getString(R.string.CheatbotLookup),
                 LocaleController.getString(R.string.CheatbotLookupInfo)).slug("cheatbotLookup").setChecked(NekoConfig.cheatbotLookup));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.NebulaContributeNotice)));
         items.add(UItem.asCheck(quickForwardRow, LocaleController.getString(R.string.QuickForward)).slug("quickForward").setChecked(NekoConfig.quickForward));
         items.add(UItem.asCheck(hideKeyboardOnChatScrollRow, LocaleController.getString(R.string.HideKeyboardOnChatScroll)).slug("hideKeyboardOnChatScroll").setChecked(NekoConfig.hideKeyboardOnChatScroll));
         items.add(UItem.asCheck(tryToOpenAllLinksInIVRow, LocaleController.getString(R.string.OpenAllLinksInInstantView)).slug("tryToOpenAllLinksInIV").setChecked(NekoConfig.tryToOpenAllLinksInIV));
@@ -426,13 +420,6 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         } else if (id == nebulaButtonRow) {
             NekoConfig.toggleNebulaButton();
             if (view instanceof TextCheckCell check) check.setChecked(NekoConfig.nebulaButton);
-        } else if (id == contributeRow) {
-            Contributions.setEnabled(!Contributions.enabled());
-            if (view instanceof TextCheckCell check) check.setChecked(Contributions.enabled());
-            notifyItemChanged(personalRow);
-        } else if (id == personalRow) {
-            if (Contributions.enabled()) Contributions.setPersonal(currentAccount, !Contributions.personal(currentAccount));
-            if (view instanceof TextCheckCell check) check.setChecked(Contributions.personal(currentAccount));
         } else if (id == cheatbotRow) {
             NekoConfig.toggleCheatbotLookup();
             if (view instanceof TextCheckCell check) check.setChecked(NekoConfig.cheatbotLookup);

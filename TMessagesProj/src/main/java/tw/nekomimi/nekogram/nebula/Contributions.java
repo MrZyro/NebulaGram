@@ -45,30 +45,10 @@ public final class Contributions {
         return ApplicationLoader.applicationContext.getSharedPreferences("nebula_collection", Context.MODE_PRIVATE);
     }
 
-    public static boolean informed() { return prefs().contains("contribute"); }
-    public static boolean enabled() { return prefs().getBoolean("contribute", true); }
-    public static boolean personal(int account) {
-        return prefs().getLong("private" + account, -1) == UserConfig.getInstance(account).getClientUserId();
-    }
-
-    public static void setEnabled(boolean value) {
-        prefs().edit().putBoolean("contribute", value).apply();
-        if (!value) {
-            for (int i = 0; i < ACCOUNTS; i++) logout(i);
-        } else {
-            worker.execute(Contributions::refresh);
-        }
-    }
-
-    public static void setPersonal(int account, boolean value) {
-        if (value) prefs().edit().putLong("private" + account, UserConfig.getInstance(account).getClientUserId()).apply();
-        else logout(account);
-    }
-
     public static synchronized void logout(int account) {
         generations.incrementAndGet(account);
         client.cancel();
-        prefs().edit().remove("private" + account).remove("queue" + account).remove("owner" + account).apply();
+        prefs().edit().remove("queue" + account).remove("owner" + account).apply();
         worker.execute(() -> {
             waiting.entrySet().removeIf(e -> e.getValue().account == account);
             seen.keySet().removeIf(k -> k.startsWith(account + ":"));
@@ -79,6 +59,11 @@ public final class Contributions {
         foreground = active;
         if (!active) return;
         if (!registered) {
+            // Old outboxes may contain private matches. Discard them before any worker can flush.
+            SharedPreferences store = prefs();
+            if (!store.getBoolean("publicCardsOnly", false)) {
+                store.edit().clear().putBoolean("publicCardsOnly", true).apply();
+            }
             registered = true;
             for (int i = 0; i < ACCOUNTS; i++) {
                 var center = NotificationCenter.getInstance(i);
@@ -95,7 +80,7 @@ public final class Contributions {
     }
 
     private static void refresh() {
-        if (!informed() || !enabled()) return;
+        if (!foreground || UserConfig.getActivatedAccountsCount() == 0) return;
         if (rules == null) {
             try { rules = new CaptionRules(prefs().getString("patterns", "")); }
             catch (RuntimeException absent) { /* First run or invalid cache. */ }
@@ -115,7 +100,7 @@ public final class Contributions {
     }
 
     private static void received(int event, int account, Object... args) {
-        if (!informed() || !enabled() || account < 0 || account >= ACCOUNTS || worker.getQueue().size() > 256) return;
+        if (!foreground || account < 0 || account >= ACCOUNTS || worker.getQueue().size() > 256) return;
         if (event == NotificationCenter.fileLoaded) {
             if (args.length > 0 && args[0] instanceof String file) worker.execute(() -> {
                 Candidate candidate = waiting.remove(account + ":" + file);
@@ -132,7 +117,7 @@ public final class Contributions {
             if (!(value instanceof MessageObject m) || m.currentAccount != account) continue;
             var raw = m.messageOwner;
             if (raw == null || raw.message == null || raw.message.isEmpty() || raw.message.length() > 4096
-                    || raw.id <= 0 || raw.noforwards || raw.ttl != 0 || raw.ttl_period != 0 || raw.destroyTime != 0
+                    || raw.id <= 0 || raw.noforwards || raw.ttl != 0 || raw.ttl_period != 0 || raw.destroyTime != 0 || raw.destroyTimeMillis != 0
                     || m.scheduled || !m.isSent() || m.isSponsored() || m.isSecret() || m.isSecretMedia()
                     || m.isPaid() || m.isEphemeral() || m.isLivePhoto() || m.preview || m.previewForward || m.sendPreview
                     || m.isRepostPreview || m.useCustomPhoto || m.isHiddenSensitive() || m.hasRevealedExtendedMedia()
@@ -141,17 +126,12 @@ public final class Contributions {
             if (media == null || media.ttl_seconds != 0) continue;
             long peer = m.getDialogId();
             var controller = MessagesController.getInstance(account);
-            if (peer == 0 || peer == owner || DialogObject.isEncryptedDialog(peer) || controller.isPeerNoForwards(peer)) continue;
-            String source;
-            if (peer > 0) {
-                var user = controller.getUser(peer);
-                if (user == null || !user.bot && !personal(account)) continue;
-                source = user.bot ? "bot" : "personal";
-            } else {
-                var chat = controller.getChat(-peer);
-                if (chat == null || chat.noforwards) continue;
-                source = chat.broadcast ? "channel" : "group";
-            }
+            if (!DialogObject.isChatDialog(peer) || controller.isPeerNoForwards(peer)) continue;
+            var chat = controller.getChat(-peer);
+            var sender = raw.from_id != null && raw.from_id.user_id > 0
+                    ? controller.getUser(raw.from_id.user_id) : null;
+            String source = PublicCharacterCards.source(chat, raw, sender);
+            if (source == null) continue;
             boolean photo = m.type == MessageObject.TYPE_PHOTO && media instanceof TLRPC.TL_messageMediaPhoto
                     && media.photo != null && media.photo.id != 0;
             boolean video = (m.type == MessageObject.TYPE_VIDEO || m.type == MessageObject.TYPE_GIF)
@@ -168,7 +148,7 @@ public final class Contributions {
             for (var item : items) {
                 if (!valid(item.account, item.owner, item.generation)) return;
                 JsonObject row = rules.extract(item.caption);
-                if (row == null) continue;
+                if (!PublicCharacterCards.isCard(row, item.caption)) continue;
                 String id = CheatbotClient.uniqueId(item.mediaId);
                 String key = item.account + ":" + id;
                 String name = row.get("name").getAsString();
@@ -189,7 +169,7 @@ public final class Contributions {
                             String type, long mediaId, CheatbotMedia media) {}
 
     private static boolean valid(int account, long owner, int generation) {
-        return enabled() && informed() && generations.get(account) == generation
+        return generations.get(account) == generation
                 && owner != 0 && UserConfig.getInstance(account).getClientUserId() == owner;
     }
 
