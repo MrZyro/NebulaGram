@@ -27,4 +27,7 @@
     <string name="NebulaSwitchOff">Turn off</string>
     <string name="NebulaPersonal">Include personal chats</string>
     <string name="NebulaPersonalInfo">Allow character contributions from one-to-one conversations on this account. Only enable if you have permission to share these details.</string>
+    <string name="AoiCommunity">Aoi community</string>
+    <string name="AoiInvite">Choose a community to preview and join</string>
+    <string name="AoiSkip">Skip</string>
 </resources>

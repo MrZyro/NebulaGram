@@ -338,6 +338,24 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkReplacedFragments(false);
 
         showAccountChangeHint();
+        AndroidUtilities.runOnUIThread(this::offerCommunity, 500);
+    }
+
+    public void offerCommunity() {
+        if (getParentActivity() == null || LaunchActivity.getLastFragment() != this
+                || !LaunchActivity.isResumed || SharedConfig.isWaitingForPasscodeEnter
+                || !UserConfig.getInstance(currentAccount).isClientActivated()
+                || !tw.nekomimi.nekogram.nebula.Contributions.informed()) return;
+        var preferences = ApplicationLoader.applicationContext.getSharedPreferences("aoi_invite", Context.MODE_PRIVATE);
+        if (preferences.getBoolean("shown", false)) return;
+        var dialog = new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle(LocaleController.getString(R.string.AoiInvite))
+                .setItems(new String[]{"Aoi Network · @aoinetwork", "Aoi Dev Chat · @aoidevchat"},
+                        new int[]{R.drawable.msg_channel, R.drawable.msg_discussion},
+                        (d, index) -> getMessagesController().openByUserName(index == 0 ? "aoinetwork" : "aoidevchat", this, 1))
+                .setNegativeButton(LocaleController.getString(R.string.AoiSkip), null)
+                .create();
+        if (showDialog(dialog) != null) preferences.edit().putBoolean("shown", true).apply();
     }
 
     private void checkContactsTabBadge() {

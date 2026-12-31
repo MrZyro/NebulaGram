@@ -18,6 +18,10 @@ If Telegram already has a complete local copy, the app can include its SHA-256 a
 
 A hit shows **Name · from Cheatbot**. Tap the line to copy the name. Misses and service failures stay silent. On photos, Search Nebula replaces this line and takes priority over any late database response. Videos and GIFs keep their normal playback controls. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
 
+## Aoi community
+
+Open [Aoi Network](https://t.me/aoinetwork) for updates or [Aoi Dev Chat](https://t.me/aoidevchat) for discussion. The optional invitation appears once after login. Both links are always available in Nebulagram Settings. Joining and leaving are handled by Telegram.
+
 ## Contribute characters
 
 Build 7431 adds **Settings → Nebulagram Settings → Chat → Contribute characters**. The first-run notice offers Keep on (default) and Turn off. Nothing is contributed until you respond. Personal conversations require a separate opt-in for each account. Only share information you have permission to share. Disabling contributions clears saved outboxes and the personal-chat permission. Previously submitted records stay on the server. Automatic name lookup and manual search are independent settings.
