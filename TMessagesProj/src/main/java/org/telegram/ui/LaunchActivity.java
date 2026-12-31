@@ -134,6 +134,7 @@ import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.OpenAttachedMenuBotReceiver;
 import org.telegram.messenger.PushListenerController;
 import org.telegram.messenger.R;
+import tw.nekomimi.nekogram.nebula.Contributions;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SharedPrefsHelper;
@@ -6911,6 +6912,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        Contributions.foreground(false);
         isResumed = false;
         WidgetMedia.onAppPaused(true);
         PipCoordinator.getInstance().onActivityPause(this);
@@ -7257,7 +7259,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         checkFreeDiscSpace(0);
         MediaController.checkGallery();
         onPasscodeResume();
+        Contributions.foreground(true);
         if (passcodeDialog == null || passcodeDialog.passcodeView.getVisibility() != View.VISIBLE) {
+            if (!Contributions.informed()) {
+                showAlertDialog(new AlertDialog.Builder(this)
+                        .setTitle(LocaleController.getString(R.string.NebulaContribute))
+                        .setMessage(LocaleController.getString(R.string.NebulaContributeNotice))
+                        .setPositiveButton(LocaleController.getString(R.string.NebulaKeepOn), (d, w) -> contributionChoice(true))
+                        .setNegativeButton(LocaleController.getString(R.string.NebulaSwitchOff), (d, w) -> contributionChoice(false)));
+            }
             actionBarLayout.onResume();
             if (AndroidUtilities.isTablet()) {
                 if (rightActionBarLayout != null) {
@@ -7323,6 +7333,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         //if (refreshRateController != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         //    refreshRateController.start();
         //}
+    }
+
+    private void contributionChoice(boolean enabled) {
+        Contributions.setEnabled(enabled);
+        if (getLastFragment() instanceof MainTabsActivity tabs) {
+            AndroidUtilities.runOnUIThread(tabs::offerCommunity, 500);
+        }
     }
 
     public static Runnable whenResumed;

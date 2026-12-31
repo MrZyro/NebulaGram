@@ -32,6 +32,37 @@ final class CheatbotMedia {
         document = media.document;
     }
 
+    List<String> metadata(com.google.gson.JsonObject row) {
+        var files = new ArrayList<String>();
+        if (document != null) {
+            files.add(FileLoader.getAttachFileName(document));
+            if (document.size > 0) row.addProperty("file_size", document.size);
+            if (document.mime_type != null && document.mime_type.matches("(video|image)/[a-zA-Z0-9.+-]+")) {
+                row.addProperty("mime_type", document.mime_type);
+            }
+            for (var attr : document.attributes) {
+                if (attr instanceof TLRPC.TL_documentAttributeVideo v) {
+                    if (v.w > 0) row.addProperty("width", v.w);
+                    if (v.h > 0) row.addProperty("height", v.h);
+                    if (v.duration > 0) row.addProperty("duration", v.duration);
+                }
+            }
+        } else if (sizes != null) {
+            long area = 0;
+            for (var s : sizes) {
+                if (s.location == null || s.location.key != null || s.size <= 0) continue;
+                files.add(FileLoader.getAttachFileName(s));
+                if ((long) s.w * s.h <= area) continue;
+                area = (long) s.w * s.h;
+                row.addProperty("width", s.w);
+                row.addProperty("height", s.h);
+                row.addProperty("file_size", s.size);
+                row.addProperty("mime_type", "image/jpeg");
+            }
+        }
+        return files;
+    }
+
     private File local(TLObject attachment, long bytes) {
         var loader = FileLoader.getInstance(account);
         File file = loader.getPathToAttach(attachment);

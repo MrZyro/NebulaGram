@@ -21,4 +21,13 @@
     <string name="CheatbotPhoto">Photo %1$d</string>
     <string name="CheatbotVideo">Video %1$d</string>
     <string name="NebulaGalleryConfirm">This photo is protected. Only save it if you have permission. A copy will be visible to apps with gallery access. Saving does not send it to Nebula.</string>
+    <string name="NebulaContribute">Contribute characters</string>
+    <string name="NebulaContributeNotice">Character sharing is on by default. For loaded bot, group and channel media, NebulaGram matches captions on your device. Matched names and character details, media IDs, metadata and available hashes go to api.aoinetwork.in for shared lookup. No media files, full captions or account IDs are sent. You can turn sharing off in Nebulagram Settings → Chat.</string>
+    <string name="NebulaKeepOn">Keep on</string>
+    <string name="NebulaSwitchOff">Turn off</string>
+    <string name="NebulaPersonal">Include personal chats</string>
+    <string name="NebulaPersonalInfo">Allow character contributions from one-to-one conversations on this account. Only enable if you have permission to share these details.</string>
+    <string name="AoiCommunity">Aoi community</string>
+    <string name="AoiInvite">Choose a community to preview and join</string>
+    <string name="AoiSkip">Skip</string>
 </resources>

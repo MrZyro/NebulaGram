@@ -6,7 +6,7 @@ Nebulagram is an unofficial Telegram client based on [Nekogram](https://github.c
 
 Tap **Search Nebula** in the upper-left corner of a photo. Nebula identifies characters and shows the result below the image, inside your local chat bubble. Tap a result row to copy that character’s name to the Android clipboard. For multiple faces or suggestions, tap the row you want. In albums, each photo has its own button. Results identify the photo by number. Telegram captions, message contents and bot buttons stay unchanged.
 
-The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The original launcher artwork is retained.
+The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The default launcher, startup and introduction screens use the NebulaGram orbit mark.
 
 ## Automatic name lookup
 
@@ -17,6 +17,18 @@ For eligible photos, videos and GIFs visible in a chat, the app sends batches of
 If Telegram already has a complete local copy, the app can include its SHA-256 and a perceptual hash of photo pixels, or up to three frame hashes for video and GIF. The app samples the quarter, middle and three-quarter points. It never downloads extra media for this lookup. The worker can also derive a stable identifier from older bot file IDs stored in MongoDB. An exact identifier takes priority over a fingerprint. Hash matches are best effort and may change with image quality, edits or frame timing.
 
 A hit shows **Name · from Cheatbot**. Tap the line to copy the name. Misses and service failures stay silent. On photos, Search Nebula replaces this line and takes priority over any late database response. Videos and GIFs keep their normal playback controls. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
+
+## Aoi community
+
+Open [Aoi Network](https://t.me/aoinetwork) for updates or [Aoi Dev Chat](https://t.me/aoidevchat) for discussion. The optional invitation appears once after login. Both links are always available in Nebulagram Settings. Joining and leaving are handled by Telegram.
+
+## Contribute characters
+
+Build 7431 adds **Settings → Nebulagram Settings → Chat → Contribute characters**. The first-run notice offers Keep on (default) and Turn off. Nothing is contributed until you respond. Personal conversations require a separate opt-in for each account. Only share information you have permission to share. Disabling contributions clears saved outboxes and the personal-chat permission. Previously submitted records stay on the server. Automatic name lookup and manual search are independent settings.
+
+While active, the app checks for new caption patterns at api.aoinetwork.in every minute. For incoming, loaded and edited bot, group and channel photo/video/GIF messages, it checks captions on the device. A match contributes the extracted name, available anime, rarity, character ID, price and rarity color, pattern ID and version, source type, media type, unique ID, dimensions, size, MIME type, duration and cached-file fingerprints. A random event ID deduplicates retries. Up to 512 pending items per account are saved locally. Server operators can see the connecting IP and patterns can recognize repeated media. Other users can look up names immediately.
+
+Contributions exclude protected, ephemeral, paid, secret and hidden media. No original media, full caption, chat, message or account identifier, file reference or access hash is included. No media download is started. The queue retries temporary failures. Logout clears the account’s queue.
 
 ## Privacy
 

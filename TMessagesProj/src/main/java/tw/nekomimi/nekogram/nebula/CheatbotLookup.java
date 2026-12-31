@@ -149,6 +149,16 @@ final class CheatbotLookup {
         send();
     }
 
+    static void invalidateMiss(int account, String id) {
+        for (var entry : new ArrayList<>(cache.entrySet())) {
+            var key = entry.getKey();
+            if (key.account() == account && entry.getValue().name == null && CheatbotClient.uniqueId(key.photo()).equals(id)) {
+                dismiss(key);
+                if (NebulaController.visibleMedia(key) != null) NebulaController.mediaVisible(key, true);
+            }
+        }
+    }
+
     static void dismiss(Key key) {
         queue.remove(key);
         Entry entry = cache.remove(key);

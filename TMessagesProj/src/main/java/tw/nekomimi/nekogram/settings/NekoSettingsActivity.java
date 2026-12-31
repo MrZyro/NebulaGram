@@ -53,6 +53,8 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
     private final int experimentRow = rowId++;
     private final int accessibilityRow = rowId++;
 
+    private final int aoiNetworkRow = rowId++;
+    private final int aoiDevRow = rowId++;
     private final int channelRow = rowId++;
     private final int websiteRow = rowId++;
     private final int sourceCodeRow = rowId++;
@@ -170,6 +172,10 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
         }
         items.add(UItem.asShadow(null));
 
+        items.add(UItem.asHeader(LocaleController.getString(R.string.AoiCommunity)));
+        items.add(UItem.asButton(aoiNetworkRow, R.drawable.msg_channel, "Aoi Network", "@aoinetwork").slug("aoiNetwork"));
+        items.add(UItem.asButton(aoiDevRow, R.drawable.msg_discussion, "Aoi Dev Chat", "@aoidevchat").slug("aoiDevChat"));
+        items.add(UItem.asShadow(null));
         items.add(UItem.asButton(sourceCodeRow, R.drawable.msg_link, LocaleController.getString(R.string.ViewSourceCode), "GitHub").slug("sourceCode"));
         items.add(UItem.asShadow(LocaleController.getString(R.string.NebulagramCredits)));
         items.add(UItem.asHeader(LocaleController.getString(R.string.NebulagramUpstream)));
@@ -211,6 +217,8 @@ public class NekoSettingsActivity extends BaseNekoSettingsActivity {
             presentFragment(new NekoExperimentalSettingsActivity());
         } else if (id == accessibilityRow) {
             presentFragment(new AccessibilitySettingsActivity());
+        } else if (id == aoiNetworkRow || id == aoiDevRow) {
+            getMessagesController().openByUserName(id == aoiNetworkRow ? "aoinetwork" : "aoidevchat", this, 1);
         } else if (id == channelRow) {
             getMessagesController().openByUserName(LocaleController.getString(R.string.OfficialChannelUsername), this, 1);
         } else if (id == donateRow) {
