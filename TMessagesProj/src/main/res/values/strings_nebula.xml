@@ -20,4 +20,5 @@
     <string name="CheatbotSource">from Cheatbot</string>
     <string name="CheatbotPhoto">Photo %1$d</string>
     <string name="CheatbotVideo">Video %1$d</string>
+    <string name="NebulaGalleryConfirm">This photo is protected. Only save it if you have permission. A copy will be visible to apps with gallery access. Saving does not send it to Nebula.</string>
 </resources>

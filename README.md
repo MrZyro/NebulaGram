@@ -26,6 +26,12 @@ In bot chats and public or private groups, **Search Nebula** also appears on reg
 
 Successful manual results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. Reading or copying an existing result uses the local cache. A separately uploaded copy with a new Telegram photo ID may need a new search.
 
+## Save a group or channel photo
+
+Download the photo in the chat, then long-press it or open it and tap **⋮ → Save to gallery**. For a protected photo, confirm only if you have permission to save it. Only the selected photo is copied, even in an album. Apps with access to your gallery may see it. Saving does not upload the photo to Nebula.
+
+This extra action is independent of the Nebula search setting. It excludes private conversations, secret chats, disappearing and view-once photos, hidden spoilers, paid media, videos and live photos. The existing sharing and forwarding controls still apply.
+
 ## Build and contribute
 
 See [the signing and GitHub Actions guide](BUILDING.md) and [the change list](CHANGES.md). Build artifacts are available under **Actions → Build** in the repository you push to. The project uses the existing Nekogram workflows and pinned submodules.

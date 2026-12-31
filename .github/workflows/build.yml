@@ -228,7 +228,8 @@ jobs:
           adb shell wm dismiss-keyguard
           adb install Nebulagram-*-universal.apk
           app=in.aoinetwork.nebulagram
-          adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app"
+          # Start the exported activity explicitly. The launcher icons are aliases.
+          adb shell am start -W -a android.intent.action.MAIN -n "$app/org.telegram.ui.LaunchActivity"
           sleep 15
           adb shell pidof "$app"
           adb shell dumpsys activity activities | grep -E "(topResumedActivity|mResumedActivity).*in[.]aoinetwork[.]nebulagram/"

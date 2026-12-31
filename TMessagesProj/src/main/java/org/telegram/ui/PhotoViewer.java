@@ -342,6 +342,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.nebula.NebulaGallery;
 import tw.nekomimi.nekogram.forward.ForwardItem;
 import tw.nekomimi.nekogram.helpers.LensHelper;
 import tw.nekomimi.nekogram.helpers.MessageHelper;
@@ -5018,6 +5019,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     closePhoto(true, false);
                 } else if (id == gallery_menu_save) {
                     if (pageBlocksAdapter != null && !allowShare) {
+                        return;
+                    }
+                    if (currentMessageObject != null && !allowShare) {
+                        NebulaGallery.confirm(parentActivity, currentMessageObject, PhotoViewer.this::showAlertDialog,
+                                () -> BulletinFactory.createSaveToGalleryBulletin(containerView, false, 0xf9222222, 0xffffffff).show());
                         return;
                     }
                     if (Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && parentActivity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -15034,8 +15040,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
             if (isEmbedVideo || newMessageObject.messageOwner.ttl != 0 && newMessageObject.messageOwner.ttl < 60 * 60 || noforwards) {
                 allowShare = false;
-                galleryButton.setVisibility(View.GONE);
-                galleryGap.setVisibility(View.GONE);
+                boolean savePhoto = noforwards && !isEmbedVideo && NebulaGallery.eligible(newMessageObject);
+                galleryButton.setVisibility(savePhoto ? View.VISIBLE : View.GONE);
+                galleryGap.setVisibility(savePhoto ? View.VISIBLE : View.GONE);
                 menuItem.hideSubItem(gallery_menu_copy);
                 menuItem.hideSubItem(gallery_menu_share);
                 if (hasLens) menuItem.hideSubItem(gallery_menu_lens);

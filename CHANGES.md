@@ -2,6 +2,12 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7430
+
+- `NebulaGallery.java`, `ChatActivity.java` and `PhotoViewer.java` add a confirmation for saving a single protected group or channel photo from the chat menu or viewer. The existing gallery writer handles the local file.
+- `strings_nebula.xml` provides the confirmation text. `NebulaGalleryTest.java` checks media eligibility and photo identity.
+- `README.md` documents the action and `gradle.properties` increments the build number. `.github/workflows/build.yml` starts the exported activity directly in the Android 15 startup test.
+
 ## Build 7429
 
 - `TMessagesProj_App/build.gradle` limits release APKs to arm64-v8a and universal. The universal APK keeps support for all four CPU architectures.
