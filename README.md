@@ -6,7 +6,7 @@ Nebulagram is an unofficial Telegram client based on [Nekogram](https://github.c
 
 Tap **Search Nebula** in the upper-left corner of a photo. Nebula identifies characters and shows the result below the image, inside your local chat bubble. Tap a result row to copy that character’s name to the Android clipboard. For multiple faces or suggestions, tap the row you want. In albums, each photo has its own button. Results identify the photo by number. Telegram captions, message contents and bot buttons stay unchanged.
 
-The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The original launcher artwork is retained.
+The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The default launcher, startup and introduction screens use the NebulaGram orbit mark.
 
 ## Automatic name lookup
 
