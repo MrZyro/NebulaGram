@@ -10,7 +10,7 @@ The button defaults to on. Switch it off in **Settings → Nebulagram Settings �
 
 ## Privacy
 
-Only a search tap starts a request. A small JPEG copy of the displayed photo goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. Nebulagram omits captions, Telegram IDs, file names and original metadata. It makes no startup or scrolling requests to Nebula.
+Only a search tap starts a request. The app prefers the Telegram photo size selected by the bot’s default rules if available locally, falling back to the displayed photo. It re-encodes the pixels as JPEG at up to 1280 px on the long side. The JPEG goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. Nebulagram omits captions, Telegram IDs, file names and original metadata. It makes no startup or scrolling requests to Nebula.
 
 Successful results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. A separately uploaded copy with a new Telegram photo ID may need a new search. In private groups with restricted copying, each new photo search asks before sending an image. Copying an existing result uses only its local character name. Telegram’s restrictions still apply to the original message and media. Secret chats, disappearing media, other protected media, paid media, and unrevealed spoilers are excluded.
 

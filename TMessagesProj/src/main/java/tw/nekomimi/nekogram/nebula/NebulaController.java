@@ -38,10 +38,15 @@ public final class NebulaController {
         return chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && !ChatObject.isPublic(chat);
     }
 
+    private static boolean restricted(MessageObject message, TLRPC.Chat chat) {
+        return message.messageOwner.noforwards || (chat != null && chat.noforwards)
+                || MessagesController.getInstance(message.currentAccount).isPeerNoForwards(message.getDialogId());
+    }
+
     static boolean protectedGroup(MessageObject message) {
         if (message.getDialogId() >= 0) return false;
         var chat = MessagesController.getInstance(message.currentAccount).getChat(-message.getDialogId());
-        return isPrivateGroup(chat) && chat.noforwards;
+        return isPrivateGroup(chat) && restricted(message, chat);
     }
 
     static Key key(MessageObject message) {
@@ -57,8 +62,7 @@ public final class NebulaController {
         }
         var controller = MessagesController.getInstance(message.currentAccount);
         var chat = message.getDialogId() < 0 ? controller.getChat(-message.getDialogId()) : null;
-        if ((message.messageOwner.noforwards || controller.isPeerNoForwards(message.getDialogId())
-                || chat != null && chat.noforwards) && !protectedGroup(message)) return null;
+        if (restricted(message, chat) && !isPrivateGroup(chat)) return null;
         long user = UserConfig.getInstance(message.currentAccount).getClientUserId();
         return user == 0 ? null : new Key(message.currentAccount, user, media.photo.id);
     }
@@ -120,6 +124,8 @@ public final class NebulaController {
             brief(key);
             return;
         }
+        var photo = MessageObject.getMedia(message.messageOwner).photo;
+        var preferred = NebulaImageHelper.preferred(photo.sizes);
         ImageReceiver.BitmapHolder holder = image.getBitmapSafe();
         if (holder == null || holder.bitmap == null || holder.bitmap.isRecycled()) {
             if (holder != null) holder.release();
@@ -135,7 +141,7 @@ public final class NebulaController {
             try {
                 byte[] jpeg;
                 try {
-                    jpeg = NebulaImageHelper.jpeg(holder.bitmap);
+                    jpeg = NebulaImageHelper.jpeg(key.account(), preferred, holder.bitmap);
                 } finally {
                     AndroidUtilities.runOnUIThread(holder::release);
                 }

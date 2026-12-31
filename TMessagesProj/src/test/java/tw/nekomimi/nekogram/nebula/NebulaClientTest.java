@@ -1,6 +1,7 @@
 package tw.nekomimi.nekogram.nebula;
 
 import org.junit.Test;
+import org.telegram.tgnet.TLRPC;
 
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -53,6 +54,25 @@ public class NebulaClientTest {
                     .body(ResponseBody.create(upload ? NONE : "{\"ok\":true}", MediaType.get("application/json"))).build();
         }).build();
         return new NebulaClient(http, () -> delays++);
+    }
+
+    @Test public void preferDetailedTelegramPhotoOnlyWhenItSavesAtLeastAQuarter() {
+        var medium = new TLRPC.TL_photoSize();
+        medium.w = 800;
+        medium.h = 512;
+        medium.size = 750;
+        var large = new TLRPC.TL_photoSizeProgressive();
+        large.w = 1280;
+        large.h = 820;
+        large.size = 1000;
+        var sizes = Arrays.asList(medium, large);
+        assertSame(medium, NebulaImageHelper.preferred(sizes));
+        medium.size = 751;
+        assertSame(large, NebulaImageHelper.preferred(sizes));
+        medium.size = 500;
+        medium.h = 450;
+        assertSame(large, NebulaImageHelper.preferred(sizes));
+        assertNull(NebulaImageHelper.preferred(new ArrayList<>()));
     }
 
     @Test public void noRequestBeforeTapAndNoPreflight() throws Exception {
