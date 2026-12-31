@@ -8,13 +8,21 @@ import android.graphics.Typeface;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Toast;
 
+import java.util.ArrayList;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
 
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.nebula.NebulaCache.Key;
+import tw.nekomimi.nekogram.nebula.NebulaResultLayout.Content;
+import tw.nekomimi.nekogram.nebula.NebulaResultLayout.Target;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
@@ -29,7 +37,10 @@ public final class NebulaOverlay {
     private MessageObject message;
     private MessageObject.GroupedMessages group;
     private Key key;
-    private String text = "";
+    private Content content;
+    private Target copyTarget;
+    private boolean copying;
+    private float copyX, copyY;
     private boolean tracking, pressed;
     private float downX, downY;
 
@@ -41,12 +52,14 @@ public final class NebulaOverlay {
     }
 
     public void bind(MessageObject photo, MessageObject.GroupedMessages album) {
-        tracking = pressed = false;
+        tracking = pressed = copying = false;
+        copyTarget = null;
+        layout.reset();
         button.setEmpty();
         message = photo;
         group = album;
         key = NebulaController.key(photo);
-        text = content();
+        content = content();
         NebulaController.observe(this, true);
     }
 
@@ -55,39 +68,42 @@ public final class NebulaOverlay {
         message = null;
         group = null;
         key = null;
-        text = "";
+        content = null;
+        layout.reset();
+        copyTarget = null;
+        copying = false;
         button.setEmpty();
         tracking = pressed = false;
     }
 
-    private String content() {
-        if (!NekoConfig.nebulaButton) return "";
+    private Content content() {
+        var targets = new ArrayList<Target>();
         StringBuilder lines = new StringBuilder();
         if (group == null) {
-            NebulaResultLayout.append(lines, key, 0);
+            NebulaResultLayout.append(lines, targets, key, 0);
         } else {
             int index = 0;
             for (MessageObject item : group.messages) {
                 if (item.type == MessageObject.TYPE_PHOTO) {
-                    NebulaResultLayout.append(lines, NebulaController.key(item), ++index);
+                    NebulaResultLayout.append(lines, targets, NebulaController.key(item), ++index);
                 }
             }
         }
-        return lines.toString();
+        return new Content(lines.toString(), targets);
     }
 
     void changed(Key changed) {
         if (changed != null && !changed.equals(key) && group == null) return;
-        if (changed == null || !text.equals(content())) remeasure.run();
+        if (changed == null || !content.equals(content())) remeasure.run();
         else invalidate.run();
     }
 
     public boolean hasResult() {
-        return !text.isEmpty();
+        return content != null && !content.text().isEmpty();
     }
 
     public int measure(int width) {
-        return layout.measure(text, width);
+        return layout.measure(content.text(), width);
     }
 
     public void drawResult(Canvas canvas, float x, float y, int color, float alpha) {
@@ -119,6 +135,37 @@ public final class NebulaOverlay {
         canvas.restore();
     }
 
+    public boolean touchResult(MotionEvent event, float x, float y, int slop) {
+        if (content == null || !NekoConfig.nebulaButton) return false;
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            copyX = x;
+            copyY = y;
+            copyTarget = layout.hit(content.targets(), x, y);
+            copying = copyTarget != null;
+            return copying;
+        }
+        if (!copying) return false;
+        if (event.getPointerCount() != 1 || Math.abs(x - copyX) > slop || Math.abs(y - copyY) > slop
+                || layout.hit(content.targets(), x, y) != copyTarget) copyTarget = null;
+        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
+            Target target = copyTarget;
+            copying = false;
+            copyTarget = null;
+            if (action == MotionEvent.ACTION_UP && target != null
+                    && event.getEventTime() - event.getDownTime() < ViewConfiguration.getLongPressTimeout()) {
+                copy(target);
+            }
+        }
+        return true;
+    }
+
+    private static void copy(Target target) {
+        if (AndroidUtilities.addToClipboard(target.name()) && AndroidUtilities.shouldShowClipboardToast()) {
+            Toast.makeText(ApplicationLoader.applicationContext, getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public boolean touch(MotionEvent event, float x, float y, ImageReceiver image, int slop) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             downX = x;
@@ -143,6 +190,7 @@ public final class NebulaOverlay {
     public void describe(AccessibilityNodeInfo info) {
         if (key == null || !NekoConfig.nebulaButton) return;
         info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_nebula, getString(R.string.NebulaSearch)));
+        String text = content.text();
         if (!text.isEmpty()) {
             if (info.getContentDescription() != null) {
                 info.setContentDescription(info.getContentDescription() + "\n" + text);
@@ -153,6 +201,24 @@ public final class NebulaOverlay {
     }
 
     public void search(ImageReceiver image) {
-        if (key != null && key.equals(NebulaController.key(message))) NebulaController.search(message, image);
+        if (key == null || !key.equals(NebulaController.key(message))) return;
+        if (!NebulaController.protectedGroup(message) || NebulaController.result(key) != null) {
+            NebulaController.search(message, image);
+            return;
+        }
+        // A private group's restricted photo must never leave the device on an accidental tap.
+        var view = image.getParentView();
+        if (view == null || !view.isAttachedToWindow()) return;
+        MessageObject original = message;
+        new AlertDialog.Builder(view.getContext())
+                .setTitle(getString(R.string.NebulaSearch))
+                .setMessage(getString(R.string.NebulaGroupConfirm))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .setPositiveButton(getString(R.string.Send), (dialog, which) -> {
+                    if (message == original && view.isAttachedToWindow() && image.getParentView() == view
+                            && key != null && key.equals(NebulaController.key(original))) {
+                        NebulaController.search(original, image);
+                    }
+                }).show();
     }
 }

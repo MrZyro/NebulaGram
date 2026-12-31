@@ -4,7 +4,7 @@ Nebulagram is an unofficial Telegram client based on [Nekogram](https://github.c
 
 ## Search a photo
 
-Tap **Search Nebula** in the upper-left corner of a photo. Nebula identifies characters and shows the result below the image, inside your local chat bubble. In albums, each photo has its own button. Results identify the photo by number. Telegram captions, message contents and bot buttons stay unchanged.
+Tap **Search Nebula** in the upper-left corner of a photo. Nebula identifies characters and shows the result below the image, inside your local chat bubble. Tap a result row to copy that character’s name to the Android clipboard. For multiple faces or suggestions, tap the row you want. In albums, each photo has its own button. Results identify the photo by number. Telegram captions, message contents and bot buttons stay unchanged.
 
 The button defaults to on. Switch it off in **Settings → Nebulagram Settings → Chat → Nebula button** to hide the feature. The original launcher artwork is retained.
 
@@ -12,7 +12,7 @@ The button defaults to on. Switch it off in **Settings → Nebulagram Settings �
 
 Only a search tap starts a request. A small JPEG copy of the displayed photo goes to `https://api.aoinetwork.in/api/v1/identify`. Send only images you have permission to share with this service. It can receive your network address and the image pixels. Its retention practices depend on the service operator. Nebulagram omits captions, Telegram IDs, file names and original metadata. It makes no startup or scrolling requests to Nebula.
 
-Successful results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. A separately uploaded copy with a new Telegram photo ID may need a new search. Secret chats, disappearing or protected media, paid media, and unrevealed spoilers are excluded.
+Successful results, including “No match found”, are cached locally per account and Telegram photo ID until logout or app data removal. A separately uploaded copy with a new Telegram photo ID may need a new search. In private groups with restricted copying, each new photo search asks before sending an image. Copying an existing result uses only its local character name. Telegram’s restrictions still apply to the original message and media. Secret chats, disappearing media, other protected media, paid media, and unrevealed spoilers are excluded.
 
 ## Build and contribute
 

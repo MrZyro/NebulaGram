@@ -6,6 +6,8 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 
+import java.util.List;
+
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 
@@ -16,12 +18,19 @@ final class NebulaResultLayout {
     private final TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout layout;
 
-    static void append(StringBuilder text, NebulaCache.Key key, int position) {
+    private float left, top;
+    private boolean drawn;
+
+    record Target(int start, int end, String name) {}
+    record Content(String text, List<Target> targets) {}
+
+    static void append(StringBuilder text, List<Target> targets, NebulaCache.Key key, int position) {
         if (key == null) return;
         NebulaResult result = NebulaController.result(key);
         int notice = NebulaController.notice(key, result);
         if (notice == 0 && (result == null || result.entries.isEmpty())) return;
         if (text.length() > 0) text.append('\n');
+        int start = text.length();
         text.append(position > 0 ? LocaleController.formatString(R.string.NebulaPhoto, position) : "Nebula");
         text.append(" · ");
         if (notice != 0) {
@@ -32,6 +41,7 @@ final class NebulaResultLayout {
         for (int i = 0; i < result.entries.size(); i++) {
             var entry = result.entries.get(i);
             if (i > 0) text.append('\n');
+            if (i > 0 || "not_sure".equals(result.status)) start = text.length();
             if (entry.index() > 0) text.append(entry.index()).append(". ");
             if ("unknown".equals(entry.status())) {
                 text.append(getString(R.string.NebulaUnknown));
@@ -40,11 +50,32 @@ final class NebulaResultLayout {
             if ("possible".equals(entry.status())) text.append(getString(R.string.NebulaPossible)).append(" · ");
             text.append(entry.label());
             if (!entry.anime().isEmpty()) text.append(" — ").append(entry.anime());
+            String name = entry.name().isEmpty() ? entry.shortName() : entry.name();
+            targets.add(new Target(start, text.length(), name));
         }
     }
 
-    int measure(String text, int width) {
+    void reset() {
         layout = null;
+        drawn = false;
+    }
+
+    Target hit(List<Target> targets, float x, float y) {
+        if (!drawn || layout == null) return null;
+        x -= left;
+        y -= top;
+        if (y < 0 || y >= layout.getHeight()) return null;
+        int line = layout.getLineForVertical((int) y);
+        if (x < layout.getLineLeft(line) || x > layout.getLineRight(line)) return null;
+        int offset = layout.getLineStart(line);
+        for (Target target : targets) {
+            if (offset >= target.start() && offset < target.end()) return target;
+        }
+        return null;
+    }
+
+    int measure(String text, int width) {
+        reset();
         if (text.isEmpty() || width <= 0) return 0;
         paint.setTextSize(dp(13));
         layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, width)
@@ -57,7 +88,10 @@ final class NebulaResultLayout {
         paint.setColor(color);
         paint.setAlpha((int) (255 * alpha));
         canvas.save();
-        canvas.translate(x, y + dp(5));
+        left = x;
+        top = y + dp(5);
+        drawn = alpha > 0;
+        canvas.translate(left, top);
         layout.draw(canvas);
         canvas.restore();
     }

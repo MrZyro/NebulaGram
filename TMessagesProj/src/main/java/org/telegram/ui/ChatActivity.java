@@ -43362,7 +43362,8 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean supportsNebula() {
-            return !inPreviewMode && !isReport() && !isSecretChat() && !isPeerNoForwards();
+            return !inPreviewMode && !isReport() && !isSecretChat()
+                    && (!isPeerNoForwards() || tw.nekomimi.nekogram.nebula.NebulaController.isPrivateGroup(currentChat));
         }
 
         @Override

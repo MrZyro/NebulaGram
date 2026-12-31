@@ -1,6 +1,7 @@
 package tw.nekomimi.nekogram.nebula;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
@@ -33,23 +34,31 @@ public final class NebulaController {
         static final NebulaClient client = new NebulaClient();
     }
 
+    public static boolean isPrivateGroup(TLRPC.Chat chat) {
+        return chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) && !ChatObject.isPublic(chat);
+    }
+
+    static boolean protectedGroup(MessageObject message) {
+        if (message.getDialogId() >= 0) return false;
+        var chat = MessagesController.getInstance(message.currentAccount).getChat(-message.getDialogId());
+        return isPrivateGroup(chat) && chat.noforwards;
+    }
+
     static Key key(MessageObject message) {
         if (!NekoConfig.nebulaButton || message == null || message.type != MessageObject.TYPE_PHOTO
                 || message.messageOwner == null || !message.isSent() || message.sendPreview || message.previewForward
                 || message.preview || message.isRepostPreview || message.useCustomPhoto || message.isSponsored()
                 || message.isSecret() || DialogObject.isEncryptedDialog(message.getDialogId())
-                || message.messageOwner.noforwards || message.isHiddenSensitive()
+                || message.isHiddenSensitive()
                 || message.hasMediaSpoilers() && !message.isMediaSpoilersRevealed
                 || !(MessageObject.getMedia(message.messageOwner) instanceof TLRPC.TL_messageMediaPhoto media)
-                || media.ttl_seconds != 0 || media.photo == null || media.photo.id == 0 || message.hasRevealedExtendedMedia()
-                || MessagesController.getInstance(message.currentAccount).isPeerNoForwards(message.getDialogId())) {
+                || media.ttl_seconds != 0 || media.photo == null || media.photo.id == 0 || message.hasRevealedExtendedMedia()) {
             return null;
         }
-        // Respect the chat flag even when the client's optional forwarding override is enabled.
-        if (message.getDialogId() < 0) {
-            TLRPC.Chat chat = MessagesController.getInstance(message.currentAccount).getChat(-message.getDialogId());
-            if (chat != null && chat.noforwards) return null;
-        }
+        var controller = MessagesController.getInstance(message.currentAccount);
+        var chat = message.getDialogId() < 0 ? controller.getChat(-message.getDialogId()) : null;
+        if ((message.messageOwner.noforwards || controller.isPeerNoForwards(message.getDialogId())
+                || chat != null && chat.noforwards) && !protectedGroup(message)) return null;
         long user = UserConfig.getInstance(message.currentAccount).getClientUserId();
         return user == 0 ? null : new Key(message.currentAccount, user, media.photo.id);
     }

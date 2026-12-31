@@ -1485,6 +1485,26 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return Math.max(dp(40), width - dp(36 + (isSideMenuEnabled ? ChatActivity.SIDE_MENU_WIDTH : isChat && !currentMessageObject.isOutOwner() ? 48 : 0)));
     }
 
+    private boolean touchNebula(MotionEvent event) {
+        int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        if (nebula.touch(event, lastTouchX, lastTouchY, photoImage, slop)) return true;
+        if (nebulaHeight == 0) return false;
+        // Album results are drawn once, relative to the lower-left tile.
+        if (currentPosition != null && (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) == 0
+                && getParent() instanceof ViewGroup parent) {
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                if (parent.getChildAt(i) instanceof ChatMessageCell cell && cell.currentMessagesGroup == currentMessagesGroup
+                        && cell.nebula != null && cell.currentPosition != null && cell.nebulaHeight > 0
+                        && (cell.currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) != 0) {
+                    return cell.nebula.touchResult(event, lastTouchX + getX() - cell.getX(),
+                            cell.getEventY(event) + getY() - cell.getY(), slop);
+                }
+            }
+            return false;
+        }
+        return nebula.touchResult(event, lastTouchX, lastTouchY, slop);
+    }
+
     private void drawNebulaResult(Canvas canvas, float alpha) {
         if (nebulaHeight == 0 || nebula == null || delegate == null || !delegate.supportsNebula()) return;
         int color = getThemedColor(currentMessageObject.isOutOwner() ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn);
@@ -4460,7 +4480,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         backgroundDrawable.setTouchCoords(getLeft() + lastTouchX, getTop() + lastTouchY);
 
         if (nebula != null && delegate != null && delegate.supportsNebula()
-                && nebula.touch(event, lastTouchX, lastTouchY, photoImage, ViewConfiguration.get(getContext()).getScaledTouchSlop())) {
+                && touchNebula(event)) {
             cancelCheckLongPress();
             return true;
         }
