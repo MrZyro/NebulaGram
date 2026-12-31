@@ -22,6 +22,9 @@ final class CheatbotLookup {
 
     static final class Entry {
         String name;
+        boolean ready, recheck;
+        volatile boolean cancelled;
+        boolean hashed;
         long until = Long.MAX_VALUE;
     }
 
@@ -40,11 +43,21 @@ final class CheatbotLookup {
         return entry == null || !enabled() ? null : entry.name;
     }
 
-    static void visible(Key key) {
+    static void visible(Key key, boolean ready) {
         long now = SystemClock.elapsedRealtime();
         Entry old = cache.get(key);
-        if (!enabled() || now < cooldown || old != null && now < old.until) return;
+        if (!enabled() || now < cooldown) return;
+        if (old != null && now < old.until) {
+            if (old.ready || !ready || old.name != null) return;
+            // The download finished during an ID-only lookup. Recheck just once on a miss.
+            if (old.until == Long.MAX_VALUE) {
+                old.recheck = true;
+                return;
+            }
+            if (old.hashed) return;
+        }
         Entry entry = new Entry();
+        entry.ready = ready;
         cache.put(key, entry);
         queue.put(key, entry);
         if (cache.size() > 512) cache.remove(cache.keySet().iterator().next());
@@ -60,15 +73,23 @@ final class CheatbotLookup {
 
     private static void send() {
         Map<Key, Entry> batch = new LinkedHashMap<>();
+        Map<Key, CheatbotMedia> sources = new LinkedHashMap<>();
         var iterator = queue.entrySet().iterator();
         while (iterator.hasNext() && batch.size() < CheatbotClient.MAX_BATCH) {
             var item = iterator.next();
             Key key = item.getKey();
             Entry entry = item.getValue();
+            if (!batch.isEmpty()) {
+                var first = batch.keySet().iterator().next();
+                if (first.account() != key.account() || first.video() != key.video()) continue;
+            }
             iterator.remove();
-            if (cache.get(key) == entry && enabled() && NebulaController.stillVisible(key)
+            var source = NebulaController.visibleMedia(key);
+            if (cache.get(key) == entry && enabled() && source != null
                     && UserConfig.getInstance(key.account()).getClientUserId() == key.user()) {
                 batch.put(key, entry);
+                sources.put(key, source);
+                if (key.video() && batch.size() == 2) break;
             } else {
                 cache.remove(key, entry);
             }
@@ -77,13 +98,27 @@ final class CheatbotLookup {
             scheduled = false;
             return;
         }
-        var ids = new ArrayList<Long>();
-        for (Key key : batch.keySet()) if (!ids.contains(key.photo())) ids.add(key.photo());
         worker.execute(() -> {
             Map<Long, String> matches = null;
             try {
-                matches = Worker.client.lookup(ids);
-            } catch (Exception unavailable) {
+                var ids = new ArrayList<Long>();
+                var hints = new LinkedHashMap<Long, CheatbotClient.Hints>();
+                for (var item : batch.entrySet()) {
+                    Key key = item.getKey();
+                    Entry entry = item.getValue();
+                    if (entry.cancelled) continue;
+                    var info = sources.get(key).read();
+                    entry.hashed = info.hashed();
+                    hints.put(key.photo(), info);
+                }
+                for (var item : batch.entrySet()) {
+                    Key key = item.getKey();
+                    if (!item.getValue().cancelled && UserConfig.getInstance(key.account()).getClientUserId() == key.user()) {
+                        ids.add(key.photo());
+                    }
+                }
+                matches = ids.isEmpty() ? java.util.Collections.emptyMap() : Worker.client.lookup(ids, hints);
+            } catch (Exception | OutOfMemoryError unavailable) {
                 // Auto lookup is best effort. Never upload an image or start a model search here.
             }
             var answer = matches;
@@ -105,6 +140,7 @@ final class CheatbotLookup {
             entry.name = matches.get(key.photo());
             entry.until = now + (entry.name == null ? 300000 : 3600000);
             if (entry.name != null) NebulaController.changed(key);
+            else if (!entry.hashed && entry.recheck) visible(key, true);
         }
         if (now < cooldown) {
             queue.forEach((key, entry) -> cache.remove(key, entry));
@@ -115,12 +151,17 @@ final class CheatbotLookup {
 
     static void dismiss(Key key) {
         queue.remove(key);
-        cache.remove(key);
+        Entry entry = cache.remove(key);
+        if (entry != null) entry.cancelled = true;
     }
 
     static void clear(int account) {
         queue.keySet().removeIf(key -> account < 0 || key.account() == account);
-        cache.keySet().removeIf(key -> account < 0 || key.account() == account);
+        cache.entrySet().removeIf(item -> {
+            if (account >= 0 && item.getKey().account() != account) return false;
+            item.getValue().cancelled = true;
+            return true;
+        });
         cooldown = 0;
     }
 }

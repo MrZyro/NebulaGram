@@ -2,6 +2,13 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins, internal Java package names and launcher artwork remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7428
+
+- `CheatbotHash.java`, `CheatbotMedia.java` and `CheatbotHashTest.java` compute and test local file SHA-256, photo pHash and video or GIF frame fingerprints. The limits are 10 MiB for photos, 32 MiB for video files, 8 megapixels for decoded frames and 5 minutes for video frame extraction. Unsupported files still use the ID lookup.
+- `CheatbotClient.java` and `CheatbotLookup.java` bind optional fingerprints to each ID in the batch and handle late downloads, disabled lookup and logout.
+- `NebulaCache.java`, `NebulaController.java`, `NebulaOverlay.java`, `NebulaResultLayout.java` and `ChatMessageCell.java` add video and GIF labels without starting a model search or changing playback controls.
+- `strings_nebula.xml` explains the data sent. `gradle.properties` increments the build number. `README.md`, `BUILDING.md` and this change list document deployment, privacy and verification.
+
 ## Build 7427
 
 - `CheatbotClient.java` and `CheatbotClientTest.java` encode and verify Kurigram file unique IDs and the ID-only batch API.

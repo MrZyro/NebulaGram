@@ -6501,6 +6501,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             nebulaDirty = false;
             nebulaHeight = 0;
             if (delegate != null && delegate.supportsNebula() && (messageObject.type == MessageObject.TYPE_PHOTO
+                    || messageObject.type == MessageObject.TYPE_VIDEO || messageObject.type == MessageObject.TYPE_GIF
                     || currentMessagesGroup != null && !currentMessagesGroup.isDocuments)) {
                 if (nebula == null) nebula = new NebulaOverlay(this::refreshNebula, this::invalidate);
                 nebula.bind(messageObject, currentMessagesGroup);

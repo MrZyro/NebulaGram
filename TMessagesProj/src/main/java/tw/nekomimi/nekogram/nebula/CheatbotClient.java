@@ -16,7 +16,7 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 import okio.ByteString;
 
-/** The automatic endpoint accepts only non-downloadable Kurigram photo identifiers. */
+/** No attachment, Telegram file reference or access hash leaves the Android client. */
 final class CheatbotClient {
     static final int MAX_BATCH = 12;
     private final OkHttpClient http;
@@ -53,12 +53,41 @@ final class CheatbotClient {
         return ByteString.of(encoded, 0, length).base64Url().replace("=", "");
     }
 
+    record Hints(boolean video, String sha256, String phash, List<String> frames) {
+        boolean hashed() {
+            return sha256 != null || phash != null || !frames.isEmpty();
+        }
+
+        JsonObject json() {
+            var obj = new JsonObject();
+            if (video) obj.addProperty("video", true);
+            if (sha256 != null) obj.addProperty("sha256", sha256);
+            if (phash != null) obj.addProperty("phash", phash);
+            if (!frames.isEmpty()) {
+                var hashes = new JsonArray();
+                for (String frame : frames) hashes.add(frame);
+                obj.add("frame_hashes", hashes);
+            }
+            return obj;
+        }
+    }
+
     Map<Long, String> lookup(List<Long> photos) throws IOException {
+        return lookup(photos, java.util.Collections.emptyMap());
+    }
+
+    Map<Long, String> lookup(List<Long> photos, Map<Long, Hints> hints) throws IOException {
         if (photos.isEmpty() || photos.size() > MAX_BATCH) throw new IllegalArgumentException();
         JsonArray ids = new JsonArray();
         for (long photo : photos) ids.add(uniqueId(photo));
         JsonObject body = new JsonObject();
         body.add("ids", ids);
+        var fields = new JsonObject();
+        for (long photo : photos) {
+            var info = hints.get(photo);
+            if (info != null && (info.hashed() || info.video())) fields.add(uniqueId(photo), info.json());
+        }
+        if (fields.size() > 0) body.add("hints", fields);
         var request = new Request.Builder().url(NebulaClient.BASE + "/api/v1/cheatbot/lookup")
                 .post(RequestBody.create(body.toString(), MediaType.get("application/json"))).build();
         try (var response = http.newCall(request).execute()) {

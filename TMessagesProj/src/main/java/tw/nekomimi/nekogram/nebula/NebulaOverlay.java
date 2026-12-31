@@ -37,7 +37,7 @@ public final class NebulaOverlay {
     private MessageObject message;
     private MessageObject.GroupedMessages group;
     private Key key;
-    private boolean displayed;
+    private boolean displayed, loaded;
     private Content content;
     private Target copyTarget;
     private boolean copying;
@@ -60,7 +60,7 @@ public final class NebulaOverlay {
         message = photo;
         group = album;
         key = NebulaController.key(photo);
-        displayed = false;
+        displayed = loaded = false;
         content = content();
         NebulaController.observe(this, true);
     }
@@ -78,8 +78,9 @@ public final class NebulaOverlay {
         tracking = pressed = false;
     }
 
-    boolean showing(Key photo) {
-        return displayed && photo.equals(key);
+    CheatbotMedia source(Key requested) {
+        return displayed && requested.equals(key) && requested.equals(NebulaController.key(message))
+                ? new CheatbotMedia(message) : null;
     }
 
     private Content content() {
@@ -90,7 +91,8 @@ public final class NebulaOverlay {
         } else {
             int index = 0;
             for (MessageObject item : group.messages) {
-                if (item.type == MessageObject.TYPE_PHOTO) {
+                if (item.type == MessageObject.TYPE_PHOTO || item.type == MessageObject.TYPE_VIDEO
+                        || item.type == MessageObject.TYPE_GIF) {
                     NebulaResultLayout.append(lines, targets, NebulaController.key(item), ++index);
                 }
             }
@@ -119,6 +121,19 @@ public final class NebulaOverlay {
     public void drawButton(Canvas canvas, ImageReceiver image, boolean shown) {
         button.setEmpty();
         if (!shown || key == null || !image.getVisible() || !NekoConfig.nebulaButton) return;
+        boolean ready = message.mediaExists || (!key.video() && image.hasImageLoaded());
+        if ((!displayed || ready && !loaded) && image.getParentView() != null
+                && image.getParentView().isAttachedToWindow()) {
+            canvas.save();
+            boolean visible = canvas.clipRect(image.getImageX(), image.getImageY(), image.getImageX2(), image.getImageY2());
+            canvas.restore();
+            if (visible) {
+                displayed = true;
+                loaded = ready;
+                NebulaController.mediaVisible(key, ready);
+            }
+        }
+        if (key.video()) return;
         String label = getString(NebulaController.buttonLabel(key));
         float inset = dp(6);
         float width = image.getImageWidth() - inset * 2;
@@ -132,11 +147,7 @@ public final class NebulaOverlay {
         float top = image.getImageY() + inset;
         button.set(left, top, left + natural * scale, top + dp(26) * scale);
         canvas.save();
-        if (canvas.clipRect(image.getImageX(), image.getImageY(), image.getImageX2(), image.getImageY2())
-                && !displayed && image.getParentView() != null && image.getParentView().isAttachedToWindow()) {
-            displayed = true;
-            NebulaController.photoVisible(key);
-        }
+        canvas.clipRect(image.getImageX(), image.getImageY(), image.getImageX2(), image.getImageY2());
         paint.setColor(pressed ? 0xcc000000 : 0x99000000);
         canvas.drawRoundRect(button, dp(12), dp(12), paint);
         paint.setColor(Color.WHITE);
@@ -199,7 +210,7 @@ public final class NebulaOverlay {
 
     public void describe(AccessibilityNodeInfo info) {
         if (key == null || !NekoConfig.nebulaButton) return;
-        info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_nebula, getString(R.string.NebulaSearch)));
+        if (!key.video()) info.addAction(new AccessibilityNodeInfo.AccessibilityAction(R.id.acc_action_nebula, getString(R.string.NebulaSearch)));
         String text = content.text();
         if (!text.isEmpty()) {
             if (info.getContentDescription() != null) {
@@ -212,7 +223,7 @@ public final class NebulaOverlay {
 
     public void search(ImageReceiver image) {
         Key requested = key;
-        if (requested == null || !requested.equals(NebulaController.key(message))) return;
+        if (requested == null || requested.video() || !requested.equals(NebulaController.key(message))) return;
         if (NebulaController.search(message, image, null)) return;
         var view = image.getParentView();
         if (view == null || !view.isAttachedToWindow()) return;

@@ -33,7 +33,7 @@ final class NebulaResultLayout {
             if (name == null) return;
             if (text.length() > 0) text.append('\n');
             int start = text.length();
-            if (position > 0) text.append(LocaleController.formatString(R.string.CheatbotPhoto, position)).append(" · ");
+            if (position > 0) text.append(LocaleController.formatString(key.video() ? R.string.CheatbotVideo : R.string.CheatbotPhoto, position)).append(" · ");
             text.append(name).append(" · ").append(getString(R.string.CheatbotSource));
             targets.add(new Target(start, text.length(), name));
             return;

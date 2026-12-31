@@ -42,19 +42,27 @@ public final class NebulaController {
     }
 
     static Key key(MessageObject message) {
-        if (!NekoConfig.nebulaButton || message == null || message.type != MessageObject.TYPE_PHOTO
+        if (!NekoConfig.nebulaButton || message == null
                 || message.messageOwner == null || !message.isSent() || message.sendPreview || message.previewForward
                 || message.preview || message.isRepostPreview || message.useCustomPhoto || message.isSponsored()
                 || message.isSecret() || DialogObject.isEncryptedDialog(message.getDialogId())
                 || message.isHiddenSensitive()
                 || message.hasMediaSpoilers() && !message.isMediaSpoilersRevealed
-                || !(MessageObject.getMedia(message.messageOwner) instanceof TLRPC.TL_messageMediaPhoto media)
-                || media.ttl_seconds != 0 || media.photo == null || media.photo.id == 0 || message.hasRevealedExtendedMedia()) {
-            return null;
-        }
-        if (access(message) == NebulaPhotoAccess.HIDDEN) return null;
+                || message.hasRevealedExtendedMedia()) return null;
+        var media = MessageObject.getMedia(message.messageOwner);
+        if (media == null || media.ttl_seconds != 0) return null;
+        boolean video = message.type == MessageObject.TYPE_VIDEO || message.type == MessageObject.TYPE_GIF;
+        long id;
+        if (video && CheatbotLookup.enabled() && media instanceof TLRPC.TL_messageMediaDocument
+                && media.document != null && media.document.key == null) {
+            id = media.document.id;
+        } else if (message.type == MessageObject.TYPE_PHOTO && media instanceof TLRPC.TL_messageMediaPhoto
+                && media.photo != null) {
+            id = media.photo.id;
+        } else return null;
+        if (id == 0 || access(message) == NebulaPhotoAccess.HIDDEN) return null;
         long user = UserConfig.getInstance(message.currentAccount).getClientUserId();
-        return user == 0 ? null : new Key(message.currentAccount, user, media.photo.id);
+        return user == 0 ? null : new Key(message.currentAccount, user, id, video);
     }
 
     static void observe(NebulaOverlay overlay, boolean attached) {
@@ -62,14 +70,17 @@ public final class NebulaController {
         else visible.remove(overlay);
     }
 
-    static boolean stillVisible(Key key) {
-        for (NebulaOverlay overlay : visible) if (overlay.showing(key)) return true;
-        return false;
+    static CheatbotMedia visibleMedia(Key key) {
+        for (NebulaOverlay overlay : visible) {
+            var media = overlay.source(key);
+            if (media != null) return media;
+        }
+        return null;
     }
 
-    static void photoVisible(Key key) {
+    static void mediaVisible(Key key, boolean loaded) {
         if (CheatbotLookup.enabled() && !pending.containsKey(key) && !transientResults.containsKey(key)
-                && cache.get(key) == null) CheatbotLookup.visible(key);
+                && result(key) == null) CheatbotLookup.visible(key, loaded);
     }
 
     public static void refreshVisiblePhotos() {
@@ -92,7 +103,7 @@ public final class NebulaController {
     }
 
     static NebulaResult result(Key key) {
-        return cache.get(key);
+        return key.video() ? null : cache.get(key);
     }
 
     static int notice(Key key, NebulaResult result) {
@@ -115,7 +126,7 @@ public final class NebulaController {
     // Return false only when the same photo needs explicit confirmation before upload.
     static boolean search(MessageObject message, ImageReceiver image, Key confirmed) {
         Key key = key(message);
-        if (key == null || pending.containsKey(key)) return true;
+        if (key == null || key.video() || pending.containsKey(key)) return true;
         NebulaResult saved = cache.get(key);
         if (saved != null) {
             if ("no_match".equals(saved.status)) brief(key);

@@ -12,9 +12,11 @@ The button defaults to on. Switch it off in **Settings → Nebulagram Settings �
 
 **Settings → Nebulagram Settings → Chat → Cheatbot auto lookup** is on by default. It works while the Nebula button is enabled. Turning only auto lookup off keeps manual search available.
 
-For eligible photos visible in a chat, the app sends batches of up to 12 Telegram file unique IDs to `https://api.aoinetwork.in/api/v1/cheatbot/lookup`. This includes eligible bot and group photos with forwarding restrictions. The service sees your network address and can recognize repeated identifiers. This request contains no photo bytes, file reference, access hash, caption, chat, message or account ID. A file unique ID alone cannot download the photo.
+For eligible photos, videos and GIFs visible in a chat, the app sends batches of up to 12 Telegram file unique IDs to `https://api.aoinetwork.in/api/v1/cheatbot/lookup`. This includes eligible bot and group media with forwarding restrictions. The service sees your network address and can recognize repeated IDs or fingerprints. The app sends no media bytes, Telegram file reference, access hash, sendable file ID, caption, chat, message or account ID during automatic lookup.
 
-A database hit shows **Name · from Cheatbot**. Tap the line to copy the name. An unknown ID or unavailable service leaves the bubble unchanged. A new upload of the same picture may have another ID. Search Nebula replaces this line and takes priority over any late database response. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
+If Telegram already has a complete local copy, the app can include its SHA-256 and a perceptual hash of photo pixels, or up to three frame hashes for video and GIF. The app samples the quarter, middle and three-quarter points. It never downloads extra media for this lookup. The worker can also derive a stable identifier from older bot file IDs stored in MongoDB. An exact identifier takes priority over a fingerprint. Hash matches are best effort and may change with image quality, edits or frame timing.
+
+A hit shows **Name · from Cheatbot**. Tap the line to copy the name. Misses and service failures stay silent. On photos, Search Nebula replaces this line and takes priority over any late database response. Videos and GIFs keep their normal playback controls. Auto results are held in memory for up to an hour, with misses cached for five minutes. Turning the feature off clears them.
 
 ## Privacy
 

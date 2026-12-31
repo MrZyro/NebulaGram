@@ -8,7 +8,11 @@ import org.telegram.messenger.ApplicationLoader;
 
 /** Private to this installation. Never store the image, access hash or message text. */
 final class NebulaCache {
-    record Key(int account, long user, long photo) {
+    record Key(int account, long user, long photo, boolean video) {
+        Key(int account, long user, long photo) {
+            this(account, user, photo, false);
+        }
+
         String storageKey() {
             return user + "_" + photo;
         }
