@@ -12,7 +12,6 @@ import org.telegram.tgnet.TLRPC;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -27,7 +26,7 @@ public final class NebulaController {
     private static final NebulaCache cache = new NebulaCache();
     private static final Set<NebulaOverlay> visible = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<Key, Runnable> transientResults = new HashMap<>();
-    private static final Set<Key> pending = new HashSet<>();
+    private static final Map<Key, NebulaClient.Stage> pending = new HashMap<>();
     private static final ExecutorService uploads = Executors.newFixedThreadPool(2);
 
     private static class Http {
@@ -68,8 +67,14 @@ public final class NebulaController {
         for (NebulaOverlay overlay : new ArrayList<>(visible)) overlay.changed(key);
     }
 
-    static boolean loading(Key key) {
-        return pending.contains(key);
+    static int buttonLabel(Key key) {
+        NebulaClient.Stage stage = pending.get(key);
+        if (stage == null) return R.string.NebulaSearch;
+        return switch (stage) {
+            case UPLOADING -> R.string.NebulaUploading;
+            case SEARCHING -> R.string.NebulaSearching;
+            case RETRYING -> R.string.NebulaRetrying;
+        };
     }
 
     static NebulaResult result(Key key) {
@@ -95,7 +100,7 @@ public final class NebulaController {
 
     static void search(MessageObject message, ImageReceiver image) {
         Key key = key(message);
-        if (key == null || pending.contains(key)) return;
+        if (key == null || pending.containsKey(key)) return;
         NebulaResult saved = cache.get(key);
         if (saved != null) {
             if ("no_match".equals(saved.status)) brief(key);
@@ -114,7 +119,7 @@ public final class NebulaController {
         }
         Runnable old = transientResults.remove(key);
         if (old != null) AndroidUtilities.cancelRunOnUIThread(old);
-        pending.add(key);
+        pending.put(key, NebulaClient.Stage.UPLOADING);
         changed(key);
         uploads.execute(() -> {
             NebulaResult result = null;
@@ -126,7 +131,13 @@ public final class NebulaController {
                     AndroidUtilities.runOnUIThread(holder::release);
                 }
                 if (UserConfig.getInstance(key.account()).getClientUserId() == key.user()) {
-                    result = Http.client.identify(jpeg);
+                    result = Http.client.identify(jpeg, stage -> AndroidUtilities.runOnUIThread(() -> {
+                        NebulaClient.Stage oldStage = pending.get(key);
+                        if (oldStage != null && oldStage != stage) {
+                            pending.put(key, stage);
+                            changed(key);
+                        }
+                    }));
                 }
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
@@ -135,7 +146,7 @@ public final class NebulaController {
             } finally {
                 NebulaResult answer = result;
                 AndroidUtilities.runOnUIThread(() -> {
-                    if (!pending.remove(key) || UserConfig.getInstance(key.account()).getClientUserId() != key.user()) return;
+                    if (pending.remove(key) == null || UserConfig.getInstance(key.account()).getClientUserId() != key.user()) return;
                     if (answer != null) cache.put(key, answer);
                     if (answer == null || "no_match".equals(answer.status)) brief(key);
                     else changed(key);
@@ -146,7 +157,7 @@ public final class NebulaController {
 
     public static void logout(int account) {
         AndroidUtilities.runOnUIThread(() -> {
-            pending.removeIf(key -> key.account() == account);
+            pending.keySet().removeIf(key -> key.account() == account);
             transientResults.entrySet().removeIf(entry -> {
                 if (entry.getKey().account() != account) return false;
                 AndroidUtilities.cancelRunOnUIThread(entry.getValue());

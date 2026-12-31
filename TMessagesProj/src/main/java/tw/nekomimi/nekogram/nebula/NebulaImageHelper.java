@@ -7,7 +7,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 final class NebulaImageHelper {
-    private static final int MAX_SIDE = 768;
+    private static final int MAX_SIDE = 512;
 
     // Always re-encode the image pixels. No original file name, Exif, caption or UI decorations.
     static byte[] jpeg(Bitmap source) throws IOException {
@@ -20,8 +20,8 @@ final class NebulaImageHelper {
             if (Build.VERSION.SDK_INT >= 26 && scaled.getConfig() == Bitmap.Config.HARDWARE) {
                 pixels = scaled.copy(Bitmap.Config.ARGB_8888, false);
             }
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            if (pixels == null || !pixels.compress(Bitmap.CompressFormat.JPEG, 85, bytes)
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream(32 * 1024);
+            if (pixels == null || !pixels.compress(Bitmap.CompressFormat.JPEG, 80, bytes)
                     || bytes.size() > NebulaClient.MAX_BYTES) throw new IOException("Image unavailable");
             return bytes.toByteArray();
         } finally {

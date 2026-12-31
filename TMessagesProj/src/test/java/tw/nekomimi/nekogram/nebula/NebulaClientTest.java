@@ -64,7 +64,10 @@ public class NebulaClientTest {
     }
 
     @Test public void busyRetriesOnlyOnce() throws Exception {
-        assertEquals("no_match", fake(429, 200).identify(IMAGE).status);
+        List<NebulaClient.Stage> stages = new ArrayList<>();
+        assertEquals("no_match", fake(429, 200).identify(IMAGE, stages::add).status);
+        assertEquals(Arrays.asList(NebulaClient.Stage.UPLOADING, NebulaClient.Stage.RETRYING,
+                NebulaClient.Stage.UPLOADING), stages);
         assertEquals(1, delays);
         assertEquals(2, calls.size());
         assertThrows(IOException.class, () -> fake(429, 429).identify(IMAGE));

@@ -5,6 +5,8 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Call;
+import okhttp3.EventListener;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
@@ -19,6 +21,12 @@ final class NebulaClient {
     private final OkHttpClient client;
     private final Delay delay;
 
+    enum Stage { UPLOADING, SEARCHING, RETRYING }
+
+    interface Progress {
+        void update(Stage stage);
+    }
+
     interface Delay {
         void waitForRetry() throws InterruptedException;
     }
@@ -30,6 +38,12 @@ final class NebulaClient {
     NebulaClient(OkHttpClient base, Delay delay) {
         this.delay = delay;
         client = base.newBuilder()
+                .eventListener(new EventListener() {
+                    @Override public void requestBodyEnd(Call call, long byteCount) {
+                        Progress progress = call.request().tag(Progress.class);
+                        if (progress != null) progress.update(Stage.SEARCHING);
+                    }
+                })
                 .callTimeout(35, TimeUnit.SECONDS)
                 .readTimeout(35, TimeUnit.SECONDS)
                 .writeTimeout(35, TimeUnit.SECONDS)
@@ -53,18 +67,25 @@ final class NebulaClient {
     }
 
     NebulaResult identify(byte[] jpeg) throws IOException, InterruptedException {
+        return identify(jpeg, stage -> {});
+    }
+
+    NebulaResult identify(byte[] jpeg, Progress progress) throws IOException, InterruptedException {
         if (jpeg.length == 0 || jpeg.length > MAX_BYTES) throw new IOException("Invalid image size");
         RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
                 .addFormDataPart("image", "photo.jpg", RequestBody.create(jpeg, MediaType.get("image/jpeg")))
                 .build();
-        Request request = new Request.Builder().url(BASE + "/api/v1/identify").post(body).build();
+        Request request = new Request.Builder().url(BASE + "/api/v1/identify").post(body)
+                .tag(Progress.class, progress).build();
         for (int attempt = 0; attempt < 2; attempt++) {
+            progress.update(Stage.UPLOADING);
             int code;
             try (Response response = client.newCall(request).execute()) {
                 code = response.code();
                 if (code == 200) return NebulaResult.parse(read(response));
             }
             if (attempt != 0 || (code != 429 && code != 503)) break;
+            progress.update(Stage.RETRYING);
             delay.waitForRetry();
             if (code == 503 && !ready()) break;
         }

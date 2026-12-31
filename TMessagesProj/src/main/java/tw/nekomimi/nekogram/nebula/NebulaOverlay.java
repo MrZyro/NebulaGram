@@ -97,7 +97,7 @@ public final class NebulaOverlay {
     public void drawButton(Canvas canvas, ImageReceiver image, boolean shown) {
         button.setEmpty();
         if (!shown || key == null || !image.getVisible() || !NekoConfig.nebulaButton) return;
-        String label = getString(NebulaController.loading(key) ? R.string.NebulaSearching : R.string.NebulaSearch);
+        String label = getString(NebulaController.buttonLabel(key));
         float inset = dp(6);
         float width = image.getImageWidth() - inset * 2;
         float height = Math.min(dp(26), image.getImageHeight() - inset * 2);

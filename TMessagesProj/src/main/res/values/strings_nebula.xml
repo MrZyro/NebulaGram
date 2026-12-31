@@ -3,6 +3,8 @@
     <string name="NebulaButton">Nebula button</string>
     <string name="NebulaButtonInfo">Show Search Nebula on photos. Tapping sends a small copy to api.aoinetwork.in for character recognition. Results stay on this device.</string>
     <string name="NebulaSearch">Search Nebula</string>
+    <string name="NebulaUploading">Uploading…</string>
+    <string name="NebulaRetrying">Retrying…</string>
     <string name="NebulaSearching">Searching…</string>
     <string name="NebulaNotSure">No sure match</string>
     <string name="NebulaNoMatch">No match found</string>
