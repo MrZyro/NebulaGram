@@ -75,7 +75,9 @@ jobs:
             adb shell dumpsys package "$app" | grep "versionCode=74330 "
             after=$(adb shell dumpsys package "$app" | grep -m1 -E '^ +((app|user)Id|uid)=' || true)
             [[ "$before" == "$after" ]]
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app"
+            # A launcher queries MAIN/LAUNCHER, then starts the returned component explicitly.
+            adb shell cmd package query-activities --components -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$app" | grep -F "$app/org.telegram.messenger.DefaultIcon"
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$app/org.telegram.messenger.DefaultIcon"
             sleep 12
             adb shell pidof "$app"
             adb shell dumpsys activity activities | grep -E "(topResumedActivity|mResumedActivity).*in[.]aoinetwork[.]nebulagram/"
