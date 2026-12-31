@@ -67,7 +67,8 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            // Map aligned native libraries directly from the signed APK on API 23+.
+            useLegacyPackaging = false
         }
     }
 

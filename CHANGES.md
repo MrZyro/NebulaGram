@@ -2,6 +2,12 @@
 
 Modified on 2026-12-30 from [Nekogram 13.4.6](https://github.com/Nekogram/Nekogram/commit/059479b0b19ef918c000246a928ffd04ee9a2188). The upstream license, Git submodule pins and internal Java package names remain intact. The tables cover every changed file. Related translations and variant resources are grouped.
 
+## Build 7433
+
+- `TMessagesProj_App/src/main/AndroidManifest.xml` requests internal installation to match the native startup check. `TMessagesProj_App/build.gradle` packages native libraries for direct loading without installer extraction.
+- `.github/workflows/build.yml` checks archive integrity and native alignment, reports APK sizes and checksums and tests both signed variants on Android 15. Each Actions ZIP contains a single APK. `.github/workflows/release.yml` extracts the same APKs for release publishing.
+- `BUILDING.md` describes mobile installation. `gradle.properties` increments the version for in-place updates.
+
 ## Build 7432
 
 - `NebulaGallery.java` routes downloaded videos to the gallery and documents to Downloads. It checks file size, looks for a completed alternate video quality and verifies the selected attachment again after confirmation.

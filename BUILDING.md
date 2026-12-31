@@ -98,8 +98,8 @@ git push -u origin main
 ```
 
 1. Open **Actions → Build** and select the push. The workflow uses Ubuntu 24.04, Temurin 25, SDK and build tools 37 (plus 36 for Media3), NDK 27.3.13750724 and CMake 3.22.1. Native compilation is resource-intensive, particularly on a cold runner.
-2. Confirm the unit tests, `:TMessagesProj_App:assembleRelease` and APK verification steps succeed. The Android 15 startup test installs the signed universal APK.
-3. Under **Artifacts**, download `Nebulagram-…-arm64-v8a.apk` for most modern phones or `Nebulagram-…-universal.apk` if unsure. Both files install directly.
+2. Wait for **build** and **startup** to pass. The latter tests both signed packages on Android 15, including switching from Universal to ARM64.
+3. Download **one** artifact. Choose **Nebulagram-…-ARM64-extract** for an arm64-v8a phone or **Nebulagram-…-Universal-extract** if unsure. In the phone’s Files app, extract the ZIP to internal storage and open the APK inside. Keep the old app installed to update it in place. If extraction fails, download the archive again. The run summary gives the exact size and SHA-256 of the extracted APK. GitHub Releases still offer standalone APKs.
 4. The build runs on every branch push. Version tags matching `v*` use **Release**, which calls **Build** and publishes a GitHub release. Only push those tags when you intend to publish. Telegram posting requires both optional release secrets. Regular pushes upload Actions artifacts only. The app's download link points to your repository's Releases page on CI builds.
 
 The universal APK contains arm64-v8a, armeabi-v7a, x86 and x86_64 libraries. The first build compiles all four. Later builds reuse the compiled release libraries when the native source tree (including submodule pins), Gradle build inputs for JNI, release package and signing certificate match. Check **Restore matching release libraries** in the build log. To force a fresh native build, delete the matching `native-release-` cache under **Actions → Caches** before rerunning.

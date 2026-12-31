@@ -24,10 +24,9 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: 'Nebulagram-*.apk'
+          pattern: 'Nebulagram-*-extract'
           path: apk/release
           merge-multiple: true
-          skip-decompress: true
 
       - name: Display downloaded files
         run: ls -R
